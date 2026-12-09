@@ -12,7 +12,7 @@ volunteer builds use private SDK worktrees and installs (`private/l39-sdk-src` a
 
 Owner decision 2026-11-20: **PC performance work pauses at l117**; next are the Steam Deck and the
 volunteer build. Active: (1) l117v is published and may be sent to testers; (2) Steam Deck run of the
-signed l117 (`private/l120-DECK-CHECKLIST.txt (the l117 one is archived under private/_archive/misc)`), not run yet; (3) owner checks of l117v in the coming
+signed l117 (`private/_archive/misc/l120-DECK-CHECKLIST.txt (the l117 one is archived under private/_archive/misc)`), not run yet; (3) owner checks of l117v in the coming
 days (Deck, other hardware).
 
 ## 2. What is published
@@ -100,7 +100,7 @@ lead, bulk register writes, hot pages v2.
 
 No engineering blocker. **Owner:**
 1. Send the l117v package to testers when ready (owner 2026-11-20: it may be sent; not recorded as sent).
-2. Steam Deck on l117 per `private/l120-DECK-CHECKLIST.txt (the l117 one is archived under private/_archive/misc)`: Run 1 deck/default, Run 2 deck/gpu-new
+2. Steam Deck on l117 per `private/_archive/misc/l120-DECK-CHECKLIST.txt (the l117 one is archived under private/_archive/misc)`: Run 1 deck/default, Run 2 deck/gpu-new
    (elision + extent under Wine), optional Run 3 deck/levers-off. verify-gpu only in free roam.
 3. Deck run of l117v; optional AMD discrete (RX 6800 XT) and a hybrid-GPU laptop run.
 4. Open decisions: unbind F4/console for direct starts in volunteer builds (proposal in
@@ -151,7 +151,7 @@ stencil transfers 1.3 ms, texture loads 1.0 ms; (3) CP: shared-memory uploads + 
 ## Addendum 2026-11-22
 
 - Deck ran signed l119 (archive D:	9, copy private/owner-deck-20261122): defaults fine; scene-1x = one tile, 16 -> 18.5-20.8 fps, CP 55.5 -> 41.9 ms, fences flicker (KI-089), first-use freezes; gpu-new no fps change; KI-088 LIVE (0.18-0.32 stale skips per frame prevented, slot 95); guest-memory protection costs 16-20 us per call under Wine (8.1 ms CP + 6.5 ms render thread per frame).
-- Current staged owner build: **l120** (unsigned; SDK c9c579c local): l119 + `shm_hot` compare-before-copy (off; verify first). Owner next on the Deck: `private/l120-DECK-CHECKLIST.txt` Run 1 deck/shm-hot-verify (need cmp_diff_valid=0), Run 2 deck/shm-hot, Run 3 deck/shm-hot-scene-1x. PC: `private/l120-CHECKLIST.txt` (pc/shm-hot-verify doubles as the owed census run; KI-082 A/B clear against pc/vb-old).
+- Current staged owner build: **l120** (unsigned; SDK c9c579c local): l119 + `shm_hot` compare-before-copy (off; verify first). Owner next on the Deck: `private/_archive/misc/l120-DECK-CHECKLIST.txt` Run 1 deck/shm-hot-verify (need cmp_diff_valid=0), Run 2 deck/shm-hot, Run 3 deck/shm-hot-scene-1x. PC: `private/_archive/misc/l120-CHECKLIST.txt` (pc/shm-hot-verify doubles as the owed census run; KI-082 A/B clear against pc/vb-old).
 - Volunteer hotfix l120v staged unsigned (KI-088 fix only on the published SDK; 7-day overlap list); owner: not urgent; publish only on the owner's word. l117v is with the testers.
 - 2026-11-22 later: PC l120: shm-hot verify and ON clean (neutral on the PC); KI-082 A/B: the KI-088 fix does not change the traffic tremble (KI-082 = traffic body pose, deferred). Storage round 8: l103, l106-l118 archived, build trees and old SDK worktrees deleted, C: 41 -> 57 GiB free; private root now holds l119, l120, l117v, l120v. Deck runs on l120 are the next owner step.
 - Storage round 9 (2026-11-22): l107-l110 host build trees and l106-sdk-o deleted (1.11 GiB); stale F10 packages pruned by the owner-approved keep rule: 56 packages / 0.50 GiB deleted, 670 kept (614 because their session id is cited in the docs). C: 58.7 GiB free. Diagnostics still 9.3 GiB: a tighter rule (keep cited sessions only for open KI rows) awaits the owner.
@@ -160,3 +160,4 @@ stencil transfers 1.3 ms, texture loads 1.0 ms; (3) CP: shared-memory uploads + 
 - 2026-12-05: volunteer report on l117v filed (private/tester-bugs-20261205; docs/evidence/M11-tester-report-20261205.md): KI-091 cockpit needles and digits blink for 2-3 frames (KI-088 the leading candidate, unproven; owner check on l121: cockpit view, pc/default then pc/vb-old), KI-092 wheel vibration stays after repair (probably the game itself; needs a full session log). Positive: no wheel force loss in 13.7 min, fewer freezes.
 - 2026-12-09: l121 re-signed 2026-12-07 (manifest DDC0429B; old folder private/l121-internal-expired-20261207). Owner session 90066b10 on defaults: minimap blinks (KI-090 now a defaults defect, shm-hot exonerated), KI-093 roof-corner part in cockpit view, KI-094 blurred rear-view mirror; evidence docs/evidence/M11-cockpit-view-session-20261209.md, copies private/owner-l121-20261209. Next owner runs: pc/default repeat, pc/extent-off, pc/extent-exact (5 min each, races, F10 at each blink); Deck shm-hot-verify still owed.
 - 2026-12-09 evening: cockpit view rows KI-093 (mint roof console; not the M11 levers), KI-094 (blurred mirror), KI-096 (view-dependent gap in the roof arch), KI-095 (NVIDIA Instant Replay refused on the external display: not ours). Study docs/evidence/M11-cockpit-rendering-study-20261209.md proposes a one-frame F10 "cockpit draw census" arm with two levers (magenta shader marker; depth-range clamp off) for the next owner build. Owner checks owed: interior neon colour vs console colour; arch gap on pc/gpu-old and pc/levers-off; pc/vb-old in stock mode for KI-091; minimap runs (clear, extent-off, extent-exact).
+- Storage round 11 (2026-12-09): l120 set and the expired l121 copy archived, l120-sdk-wt removed, 29 stale F10 packages deleted; 0.82 GiB freed, C: 31.8 GiB free. Windows Storage Sense emptied the scratch folders under %LocalAppData%\Temp on 2026-12-06 (l120/l121 build recipe and generator scripts lost; the host files are in git): keep build recipes under private/ from now on (copies of the cleanup scripts: private/storage-maintenance-20261209/scripts). Owner decisions pending: delete archived internal builds before l117 (11.4 GiB), tighter diagnostics rule (5.3-5.9 GiB), moving M7/M8 archive and private/evidence off C:.
