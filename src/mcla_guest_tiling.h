@@ -74,6 +74,18 @@
 // surfaces have half the samples (shadow edge quality, shadow aliasing or
 // flicker).
 
+//
+// l122 single tile (default off, init-only host bool mcla_guest_single_tile,
+// owner key guest_single_tile; mcla_guest_single_tile.h / .cpp,
+// docs/evidence/M11-l122-guest-single-tile-20261212.md): while the SDK's
+// extended EDRAM cvar is on, the scene pass handed 2 samples runs a host
+// transcription of sub_8217A470 whose row budget is 1472 EDRAM tiles for
+// 1280x720 (one tile of 736 rows) instead of the immediate 1024. Every other
+// caller and input runs the original. MCLA_GTILE then carries
+// "single_tile=<0|1> budget=<n>".
+
+#include "mcla_guest_single_tile.h"
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -218,7 +230,11 @@ struct TileRule {
   int span = 0;   // rows per tile (row tiling) or columns per tile
   int count = 0;  // tiles
 };
-constexpr TileRule GameTileRule(int width, int height, int samples, bool columns, int overlap) {
+// l122: `budget` is the row-mode budget in EDRAM tiles (the game's 1024, or
+// the raised budget of the guest_single_tile key; mcla_guest_single_tile.h).
+// The column variant always uses the game's 1024.
+constexpr TileRule GameTileRule(int width, int height, int samples, bool columns, int overlap,
+                                uint32_t budget = kTileBudget) {
   if (width <= 0 || height <= 0) {
     return {};
   }
@@ -226,7 +242,7 @@ constexpr TileRule GameTileRule(int width, int height, int samples, bool columns
   if (!columns) {
     const int padded_w = (width + 159) / 160 * 160;
     const int per_row = padded_w / t.width;
-    const int rows = (t.height * static_cast<int>(kTileBudget) / per_row) & ~31;
+    const int rows = (t.height * static_cast<int>(budget) / per_row) & ~31;
     if (rows - overlap <= 0) {
       return {};
     }
@@ -283,20 +299,32 @@ struct Observation {
   int force4 = -1;      // renderer +393
   int32_t first_span = 0;
   int rule_tiles = 0;
+  // l122: 0 while the guest_single_tile key is off or refused (the line is
+  // then the l107 line, unchanged); with the key active, the row budget the
+  // call used (1024, or 1472 when the host transcription raised it).
+  uint32_t budget = 0;
+  bool single_tile = false;  // the raised budget was used for this call
   bool operator==(const Observation &) const = default;
 };
 
 // The always-on line (first call of each caller, then on every change).
+// l122: with the guest_single_tile key active, " single_tile=<0|1>
+// budget=<n>" is appended; otherwise the line is exactly the l107 line.
 inline std::string Line(const Observation &o, int requested, Where where, uint64_t calls) {
-  char text[384];
-  std::snprintf(text, sizeof(text),
-                "MCLA_GTILE v=1 tiles=%d msaa=%d surface=%dx%d forced4x=%d requested_msaa=%d "
-                "applied=%d where=%s game_msaa=%d mode=%d sd=%d force4=%d tile_span=%d "
-                "rule_tiles=%d rule_ok=%d calls=%llu",
-                o.tiles, o.msaa, int(o.width), int(o.height), o.forced4x ? 1 : 0, requested,
-                o.applied ? 1 : 0, WhereName(where), o.game_msaa, int(o.mode), o.sd, o.force4,
-                int(o.first_span), o.rule_tiles, o.rule_tiles == o.tiles ? 1 : 0,
-                static_cast<unsigned long long>(calls));
+  char text[416];
+  const int n = std::snprintf(
+      text, sizeof(text),
+      "MCLA_GTILE v=1 tiles=%d msaa=%d surface=%dx%d forced4x=%d requested_msaa=%d "
+      "applied=%d where=%s game_msaa=%d mode=%d sd=%d force4=%d tile_span=%d "
+      "rule_tiles=%d rule_ok=%d calls=%llu",
+      o.tiles, o.msaa, int(o.width), int(o.height), o.forced4x ? 1 : 0, requested,
+      o.applied ? 1 : 0, WhereName(where), o.game_msaa, int(o.mode), o.sd, o.force4,
+      int(o.first_span), o.rule_tiles, o.rule_tiles == o.tiles ? 1 : 0,
+      static_cast<unsigned long long>(calls));
+  if (o.budget != 0 && n > 0 && static_cast<size_t>(n) < sizeof(text)) {
+    std::snprintf(text + n, sizeof(text) - static_cast<size_t>(n), " single_tile=%d budget=%u",
+                  o.single_tile ? 1 : 0, static_cast<unsigned>(o.budget));
+  }
   return text;
 }
 
@@ -352,6 +380,11 @@ inline std::string PerWhereJson(const PerWhere &w) {
 struct State {
   int32_t cvar = 0;
   std::array<PerWhere, static_cast<size_t>(Where::kCount)> where{};
+  // l122: the guest_single_tile guard (kOff: nothing is added to the JSON)
+  // and the calls that ran the host transcription / used the raised budget.
+  guest_single_tile::Guard single_tile = guest_single_tile::Guard::kOff;
+  uint64_t host_begin_calls = 0;
+  uint64_t raised_calls = 0;
 };
 
 // The F10 "guest_tiling" object.
@@ -367,6 +400,15 @@ inline std::string StateJson(const State &s) {
     out += WhereName(static_cast<Where>(i));
     out += "\": ";
     out += PerWhereJson(s.where[i]);
+  }
+  if (s.single_tile != guest_single_tile::Guard::kOff) {
+    out += ", \"single_tile\": {\"guard\": \"";
+    out += guest_single_tile::GuardName(s.single_tile);
+    out += "\", \"host_begin_calls\": ";
+    out += std::to_string(s.host_begin_calls);
+    out += ", \"raised_calls\": ";
+    out += std::to_string(s.raised_calls);
+    out += "}";
   }
   out += "}";
   return out;

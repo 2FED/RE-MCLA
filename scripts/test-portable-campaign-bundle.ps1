@@ -314,7 +314,7 @@ metadata_root = ""
         foreach ($expectedLine in @('mcla_diagnostics_root = "diagnostics"','log_file = "logs/mcla.log"','fullscreen = true',"resolution_scale = $scale",'vsync = true')) {
             if ([regex]::Matches($specialized, ('(?m)^'+[regex]::Escape($expectedLine)+'\r?$')).Count -ne 1) { throw 'Portable config specialization drifted.' }
         }
-        if ($specialized -match '(?m)^\s*(gpu_backend|d3d12_adapter)\s*=') { throw 'Specialization overrides CLI GPU selection.' }
+        if ($specialized -match '(?m)^\s*(gpu_backend|d3d12_adapter|d3d12_adapter_luid)\s*=') { throw 'Specialization overrides CLI GPU selection.' }
         $settingsPositives++
     }
     foreach ($badSettings in @(

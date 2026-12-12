@@ -127,7 +127,7 @@ function New-PortableConfig([string]$Template, [int]$Scale) {
         $key=$Matches[1];$value=$Matches[2]
         if ($key -in @('mcla_diagnostics_root','log_file','fullscreen') -and $key -cne $key.ToLowerInvariant()) { throw 'Required portable key spelling changed.' }
         if (-not $keys.Add($key)) { throw "Duplicate portable config key: $key" }
-        if ($key -in @('resolution_scale','vsync','gpu_backend','d3d12_adapter','local_user_display_name')) { throw 'Portable video/profile defaults conflict with launcher specialization.' }
+        if ($key -in @('resolution_scale','vsync','gpu_backend','d3d12_adapter','d3d12_adapter_luid','local_user_display_name')) { throw 'Portable video/profile defaults conflict with launcher specialization.' }
         switch -CaseSensitive ($key) {
             'mcla_diagnostics_root' { if ($value -cne '""') { throw 'Diagnostic root template changed.' };$lines.Add('mcla_diagnostics_root = "diagnostics"') }
             'log_file' { if ($value -cne '""') { throw 'Log root template changed.' };$lines.Add('log_file = "logs/mcla.log"') }

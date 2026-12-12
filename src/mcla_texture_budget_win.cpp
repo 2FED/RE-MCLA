@@ -41,6 +41,7 @@
 //   (MclaSdkVramHostSample: MCLA_HITCH vram_over_mb, MCLA_VRAM_SDK); a no-op
 //   with an SDK without that entry point.
 
+#include "mcla_launcher_adapter_identity.h"
 #include "mcla_texture_budget.h"
 
 #include "mcla_logging.h"
@@ -144,17 +145,28 @@ int32_t ConfiguredAdapterIndex() {
 
 // Mirrors the SDK's D3D12 provider: an explicit index, or (-1) the first
 // hardware adapter. WARP (-2) has no meaningful video-memory budget.
+// KI-097: d3d12_adapter_luid, when set, wins over the index, as in the provider.
 Microsoft::WRL::ComPtr<IDXGIAdapter3> FindAdapter() {
+  std::string luid_text;
+  if (const auto* info = rex::cvar::GetFlagInfo("d3d12_adapter_luid"); info && info->getter)
+    luid_text = info->getter();
+  mcla::launcher::AdapterLuid luid;
+  const auto kind = mcla::launcher::ClassifyLuidCvar(luid_text, luid);
+  if (kind == mcla::launcher::LuidRequest::kMalformed) return nullptr;
+  const bool by_luid = kind == mcla::launcher::LuidRequest::kValid;
   const int32_t wanted = ConfiguredAdapterIndex();
-  if (wanted == -2) return nullptr;
+  if (!by_luid && wanted == -2) return nullptr;
   Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
   if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return nullptr;
   Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
   for (UINT i = 0; factory->EnumAdapters1(i, &adapter) == S_OK; ++i, adapter.Reset()) {
     DXGI_ADAPTER_DESC1 desc{};
     if (FAILED(adapter->GetDesc1(&desc))) continue;
-    const bool match = wanted >= 0 ? int32_t(i) == wanted
-                                   : (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0;
+    const bool match =
+        by_luid ? (uint32_t(desc.AdapterLuid.HighPart) == luid.high &&
+                   uint32_t(desc.AdapterLuid.LowPart) == luid.low)
+                : wanted >= 0 ? int32_t(i) == wanted
+                              : (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0;
     if (!match) continue;
     Microsoft::WRL::ComPtr<IDXGIAdapter3> adapter3;
     if (FAILED(adapter.As(&adapter3))) return nullptr;

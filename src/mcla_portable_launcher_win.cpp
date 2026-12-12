@@ -26,6 +26,7 @@
 
 #include "mcla_portable_path_policy.h"
 #include "mcla_portable_adapter_policy.h"
+#include "mcla_launcher_adapter_identity.h"
 
 namespace {
 
@@ -1134,8 +1135,8 @@ bool RenameProfileWithReceipt(const std::filesystem::path &root,
   return true;
 }
 
-std::optional<uint32_t> ResolveNamedAdapter(std::wstring_view name,
-                                          std::string &error) {
+std::optional<mcla::portable::AdapterCandidate> ResolveNamedAdapter(
+    std::wstring_view name, std::string &error) {
   Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
   if (FAILED(CreateDXGIFactory2(0, IID_PPV_ARGS(factory.GetAddressOf())))) {
     error = "cannot create DXGI factory for named adapter selection";
@@ -1148,7 +1149,7 @@ std::optional<uint32_t> ResolveNamedAdapter(std::wstring_view name,
     Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
     const HRESULT result = factory->EnumAdapters1(index, adapter.GetAddressOf());
     if (result == DXGI_ERROR_NOT_FOUND) {
-      return mcla::portable::SelectExactAdapter(candidates, name, error);
+      return mcla::portable::SelectExactAdapterCandidate(candidates, name, error);
     }
     if (FAILED(result)) {
       error = "DXGI adapter enumeration failed; no partial-list selection";
@@ -1161,7 +1162,10 @@ std::optional<uint32_t> ResolveNamedAdapter(std::wstring_view name,
     }
     const bool capable = SUCCEEDED(D3D12CreateDevice(
         adapter.Get(), D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), nullptr));
-    candidates.push_back({index, description.Description, capable});
+    candidates.push_back({index, description.Description, capable,
+                          static_cast<uint32_t>(description.AdapterLuid.HighPart),
+                          static_cast<uint32_t>(description.AdapterLuid.LowPart),
+                          description.VendorId, description.DeviceId});
   }
   error = "DXGI adapter enumeration exceeds its bound";
   return std::nullopt;
@@ -1235,33 +1239,39 @@ int wmain(int argc, wchar_t **argv) {
     return argument_fail("profile rename is a standalone operation, not a game/verification mode");
   }
   if (((gpu_backend || adapter_name) && EnvironmentVariablePresent(L"REX_GPU_BACKEND")) ||
-      (adapter_name && EnvironmentVariablePresent(L"REX_D3D12_ADAPTER"))) {
-    return argument_fail("remove inherited REX_GPU_BACKEND/REX_D3D12_ADAPTER before explicit GPU selection");
+      (adapter_name && (EnvironmentVariablePresent(L"REX_D3D12_ADAPTER") ||
+                        EnvironmentVariablePresent(L"REX_D3D12_ADAPTER_LUID")))) {
+    return argument_fail("remove inherited REX_GPU_BACKEND/REX_D3D12_ADAPTER/REX_D3D12_ADAPTER_LUID before explicit GPU selection");
   }
   if (!verify_adapter_only && EnvironmentVariablePresent(L"REX_LOCAL_USER_DISPLAY_NAME")) {
     return argument_fail("remove inherited REX_LOCAL_USER_DISPLAY_NAME; use the persistent launcher profile setting");
   }
-  std::optional<uint32_t> adapter_index;
+  std::optional<mcla::portable::AdapterCandidate> adapter;
+  std::string adapter_luid;  // KI-097 (l122): HHHHHHHH:LLLLLLLL, set with adapter
   if (adapter_name) {
     if (!mcla::portable::CompatibleNamedBackend(gpu_backend.value_or(L""))) {
       return argument_fail("named D3D12 adapter conflicts with requested GPU backend");
     }
     gpu_backend = L"d3d12";
     std::string adapter_error;
-    adapter_index = ResolveNamedAdapter(*adapter_name, adapter_error);
-    if (!adapter_index) {
+    adapter = ResolveNamedAdapter(*adapter_name, adapter_error);
+    if (!adapter) {
       return argument_fail(adapter_error);
     }
+    adapter_luid = mcla::launcher::FormatAdapterLuid({adapter->luid_high, adapter->luid_low});
     std::cout << "Named D3D12 adapter selected: " << ToUtf8(*adapter_name)
-              << " (EnumAdapters1 index " << *adapter_index << ")\n";
+              << " (EnumAdapters1 index " << adapter->index << " in this process, LUID "
+              << adapter_luid << ", vendor " << mcla::launcher::FormatPciId(adapter->vendor_id)
+              << ", device " << mcla::launcher::FormatPciId(adapter->device_id) << ")\n";
   }
   if (verify_adapter_only) {
     // Hardware discovery only: no bundle lock, directory/result/save writes,
     // host launch or retained D3D device (capability calls use nullptr).
     std::cout << "{\"schema\":\"mcla-portable-adapter-verification-v1\","
                  "\"name\":\"" << JsonEscape(ToUtf8(*adapter_name))
-              << "\",\"d3d12_adapter\":" << *adapter_index
-              << ",\"game_launched\":false}\n";
+              << "\",\"d3d12_adapter\":" << adapter->index
+              << ",\"d3d12_adapter_luid\":\"" << adapter_luid
+              << "\",\"game_launched\":false}\n";
     return 0;
   }
 
@@ -1409,8 +1419,12 @@ int wmain(int argc, wchar_t **argv) {
     arguments.push_back(L"--gpu_backend=" + *gpu_backend);
   }
   arguments.push_back(L"--local_user_display_name=" + Quote(FromUtf8(profile_name)));
-  if (adapter_index) {
-    arguments.push_back(L"--d3d12_adapter=" + std::to_wstring(*adapter_index));
+  if (adapter) {
+    // KI-097 (l122): the l122+ SDK selects by the LUID and ignores the index;
+    // the index is kept for an older host in the bundle.
+    arguments.push_back(L"--d3d12_adapter=" + std::to_wstring(adapter->index));
+    arguments.push_back(L"--d3d12_adapter_luid=" +
+                        std::wstring(adapter_luid.begin(), adapter_luid.end()));
   }
   if (diagnostics_probe) {
     arguments.push_back(L"--mcla_diagnostics_snapshot_probe=true");

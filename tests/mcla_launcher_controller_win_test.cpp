@@ -196,7 +196,9 @@ int FakeChild(int argc, wchar_t **argv) {
         GetEnvironmentVariableW(L"SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD", value.data(),
                                 static_cast<DWORD>(value.size())) != 1 || value[0] != L'1') return finish(98);
   }
-  if (args[L"d3d12_adapter"] != L"0" || args[L"resolution_scale"] != L"2" ||
+  // KI-097 (l122): the process-independent LUID travels next to the index.
+  if (args[L"d3d12_adapter"] != L"0" || args[L"d3d12_adapter_luid"] != L"00000000:0000F1F1" ||
+      args[L"resolution_scale"] != L"2" ||
       args[L"draw_resolution_scale_x"] != L"2" || args[L"draw_resolution_scale_y"] != L"2" ||
       args[L"video_mode_width"] != L"1280" || args[L"video_mode_height"] != L"720" ||
       args[L"vsync"] != L"true" || args[L"fullscreen"] != L"false" ||
@@ -229,6 +231,10 @@ int FakeChild(int argc, wchar_t **argv) {
       !field("draw_scale","2x2") || !field("host_state_observed","false") ||
       !field("fps_measured","false") || !field("settings_scope","resolved-launch-arguments") ||
       !receipt.contains("build") || !receipt.contains("game") ||
+      receipt.find("adapter")==receipt.end() || receipt.at("adapter")!="0" ||
+      receipt.find("adapter_luid")==receipt.end() || receipt.at("adapter_luid")!="00000000:0000F1F1" ||
+      receipt.find("adapter_vendor")==receipt.end() || receipt.at("adapter_vendor")!="0x10DE" ||
+      receipt.find("adapter_device")==receipt.end() || receipt.at("adapter_device")!="0x2D59" ||
       !field("build",receipt.at("build")) || !field("game",receipt.at("game"))) return finish(94);
   // One completed F10-style package without a manifest (pre-M9-010), one
   // completed wheel-L2 package (M9-010) and one unfinished package.

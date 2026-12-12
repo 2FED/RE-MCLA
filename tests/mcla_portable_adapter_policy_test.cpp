@@ -56,6 +56,21 @@ int main(int argc, char **argv) {
   Check(selected && *selected == 0, "only capable matches counted");
   adapters.push_back({4, L"Integrated", true});
   Check(!SelectExactAdapter(adapters, L"Integrated", error), "ambiguous capable match");
+  // KI-097 (l122): the whole candidate (LUID and PCI ids) travels with the
+  // selection, so the game can select by the process-independent LUID.
+  {
+    std::vector<AdapterCandidate> identified = {
+        {0, L"NVIDIA GeForce RTX 5060 Laptop GPU", true, 0u, 0xF3A7u, 0x10DEu, 0x2D59u},
+        {1, L"AMD Radeon(TM) 860M Graphics", true, 0u, 0xD2E1u, 0x1002u, 0x1114u}};
+    const auto candidate = SelectExactAdapterCandidate(identified, L"NVIDIA GeForce RTX 5060 Laptop GPU", error);
+    Check(candidate && candidate->index == 0 && candidate->luid_high == 0u &&
+              candidate->luid_low == 0xF3A7u && candidate->vendor_id == 0x10DEu &&
+              candidate->device_id == 0x2D59u,
+          "candidate keeps LUID and PCI ids");
+    const auto index = SelectExactAdapter(identified, L"AMD Radeon(TM) 860M Graphics", error);
+    Check(index && *index == 1, "index-only selection unchanged");
+    Check(!SelectExactAdapterCandidate(identified, L"NVIDIA", error), "candidate: substring rejected");
+  }
   Check(ValidAdapterName(std::wstring(127, L'x')), "name length bound");
   Check(!ValidAdapterName(std::wstring(128, L'x')), "overlong name");
   Check(!ValidAdapterName(L"GPU\nwrong"), "control character");
@@ -81,6 +96,8 @@ int main(int argc, char **argv) {
            "gpu_backend = \"d3d12\"", "gpu_backend=\"vulkan\"",
            "d3d12_adapter = 0", "d3d12_adapter = -1",
            "d3d12_adapter = 2 # still forbidden even if matching",
+           "d3d12_adapter_luid = '00000000:0000F3A7'",
+           "d3d12_adapter_luid = \"\"",
            "\"gpu_backend\" = \"vulkan\"", "'gpu_backend' = 'vulkan'",
            "\"gpu_\\u0062ackend\" = \"vulkan\"",
            "[gpu]\nbackend = 'vulkan'", "gpu.backend = 'vulkan'",
@@ -94,6 +111,8 @@ int main(int argc, char **argv) {
   }
   Check(ValidateExplicitGpuConfig("d3d12_adapter = 0", false, error),
         "backend-only choice preserves numeric adapter compatibility");
+  Check(ValidateExplicitGpuConfig("d3d12_adapter_luid = '00000000:0000F3A7'", false, error),
+        "backend-only choice leaves the LUID key to the config");
   Check(!ValidateExplicitGpuConfig("gpu_backend = 'any'", false, error),
         "explicit backend cannot be overridden");
   Check(!ValidateExplicitGpuConfig(std::string("a=true\0", 7), true, error),

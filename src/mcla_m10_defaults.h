@@ -252,7 +252,7 @@ inline constexpr std::array<std::string_view, 2> kWindowsOnlyCvars = {
 // Cvars never written by this module (see above). The unit test checks that
 // none is in kDefaults and that every non-launcher override key writes either
 // a kDefaults cvar or one of these.
-inline constexpr std::array<std::string_view, 134> kNeverWrittenCvars = {
+inline constexpr std::array<std::string_view, 135> kNeverWrittenCvars = {
     "memory_watch_probes",
     "mcla_readback_sync_composite",
     "d3d12_readback_sync_composite",
@@ -541,6 +541,10 @@ inline constexpr std::array<std::string_view, 134> kNeverWrittenCvars = {
     // l121: the l120 span-only compare of the hot-page lever (SDK default off;
     // owner key shm_hot_span only).
     "shared_memory_hot_compare_span",
+    // l122: the one-tile 1280x720 2x scene (host init-only bool, default off;
+    // owner key guest_single_tile only; refused without the SDK's extended
+    // EDRAM).
+    "mcla_guest_single_tile",
 };
 
 constexpr bool IsNeverWritten(std::string_view cvar) {

@@ -22,6 +22,7 @@
 #include <bcrypt.h>
 #include "mcla_host_platform_win.h"
 #include "mcla_launcher_gpu_policy.h"
+#include "mcla_launcher_adapter_identity.h"
 #include <algorithm>
 #include <exception>
 #include <filesystem>
@@ -225,7 +226,9 @@ std::expected<void,std::wstring> CreateMissingSupportDirectories(
   }
   return {};
 }
-struct Adapter { std::wstring name; unsigned index; uint64_t dedicated_video_memory; };
+// KI-097 (l122): besides the raw ordinal (valid in this process only) keep the
+// adapter's LUID and PCI ids; the game selects by the LUID.
+struct Adapter { std::wstring name; unsigned index; uint64_t dedicated_video_memory; AdapterIdentity identity; };
 std::vector<Adapter> Adapters() {
   using Microsoft::WRL::ComPtr;
   ComPtr<IDXGIFactory1> factory;
@@ -237,19 +240,24 @@ std::vector<Adapter> Adapters() {
     DXGI_ADAPTER_DESC1 desc{};
     if (FAILED(adapter->GetDesc1(&desc)) || (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)) continue;
     if (FAILED(D3D12CreateDevice(adapter.Get(),D3D_FEATURE_LEVEL_11_0,__uuidof(ID3D12Device),nullptr))) continue;
-    result.push_back({desc.Description,i,static_cast<uint64_t>(desc.DedicatedVideoMemory)});
+    const AdapterIdentity identity{i,{static_cast<uint32_t>(desc.AdapterLuid.HighPart),
+        static_cast<uint32_t>(desc.AdapterLuid.LowPart)},desc.VendorId,desc.DeviceId};
+    result.push_back({desc.Description,i,static_cast<uint64_t>(desc.DedicatedVideoMemory),identity});
   }
   return result;
 }
-std::expected<unsigned,std::wstring> AdapterIndex(std::wstring_view name) {
+// Resolves the saved GPU name in this process now (never a cached list), so
+// the LUID passed to the game is current. Exact name, unique, no fallback.
+std::expected<AdapterIdentity,std::wstring> ResolveAdapter(std::wstring_view name) {
 #ifdef MCLA_LAUNCHER_CONTROLLER_TESTING
-  if(name==L"Fixture") return 0;
+  // Synthetic fixture GPU: ordinal 0 and a fixed fake LUID / PCI ids.
+  if(name==L"Fixture") return AdapterIdentity{0,{0x00000000u,0x0000F1F1u},0x10DEu,0x2D59u};
 #endif
   auto adapters=Adapters();
-  std::optional<unsigned> found;
+  std::optional<AdapterIdentity> found;
   for(const auto &adapter:adapters) if(adapter.name==name) {
     if(found) return std::unexpected(L"GPU name is ambiguous; no fallback adapter was selected");
-    found=adapter.index;
+    found=adapter.identity;
   }
   if(!found) return std::unexpected(L"Select an available D3D12 GPU; no fallback adapter was selected");
   return *found;
@@ -536,7 +544,7 @@ struct LauncherController::State {
       if(!p.vsync) return std::unexpected(L"Stock launch requires VSync On");
       if(!ValidPreferences(p) || !MakeLaunchPlan(p.library,{p.build_root,p.game_root,p.timing}))
         return std::unexpected(L"Launch settings need valid separate build/game roots and a supported render target");
-      auto gpu=AdapterIndex(r.gpu_name); if(!gpu) return std::unexpected(gpu.error());
+      auto gpu=ResolveAdapter(r.gpu_name); if(!gpu) return std::unexpected(gpu.error());
       auto profile=fs::OpenDirectory(Wide(entry->root)); if(!profile) return std::unexpected(profile.error());
       auto safe=ValidateWritableRoot(*profile); if(!safe) return std::unexpected(safe.error());
       // OPEN_EXISTING only: a missing/unsafe lock must not be repaired by Check.
@@ -641,7 +649,7 @@ struct LauncherController::State {
       auto dir=fs::OpenDirectory(Wide(entry.root)); if(!dir) return std::unexpected(dir.error());
       for(const auto &other:roots) { auto d=fs::CompareDisjoint(*dir,other); if(!d) return std::unexpected(d.error()); }
     }
-    if(!r.gpu_name.empty()) { auto gpu=AdapterIndex(r.gpu_name); if(!gpu) return std::unexpected(gpu.error()); }
+    if(!r.gpu_name.empty()) { auto gpu=ResolveAdapter(r.gpu_name); if(!gpu) return std::unexpected(gpu.error()); }
     return store.Save(p);
   }
 
@@ -875,7 +883,7 @@ std::expected<void,std::wstring> LauncherController::State::Start() {
   const auto &target=capability->target;
   auto capability_record=SerializeCapabilities(*capability);
   if(!capability_record) return std::unexpected(L"Cannot encode the admitted capability plan");
-  auto gpu=AdapterIndex(Wide(p.gpu_name)); if(!gpu) return std::unexpected(gpu.error());
+  auto gpu=ResolveAdapter(Wide(p.gpu_name)); if(!gpu) return std::unexpected(gpu.error());
   auto user=fs::OpenDirectory(profile->path()+L"\\user");
   if(!user) return std::unexpected(SupportError(L"user",user.error()));
   auto support=InspectSupportDirectories(*profile); if(!support) return std::unexpected(support.error());
@@ -936,7 +944,11 @@ std::expected<void,std::wstring> LauncherController::State::Start() {
     flag(L"cache_root",cache->path()),flag(L"metadata_root",support->directories[5]->path()),
     flag(L"update_data_root",support->directories[6]->path()),flag(L"log_file",directory->path()+L"\\mcla.log"),
     flag(L"mcla_diagnostics_root",diagnostics->path()),flag(L"mcla_managed_launch_config",directory->path()+L"\\managed.toml"),
-    flag(L"local_user_display_name",display_name),flag(L"d3d12_adapter",std::to_wstring(*gpu)),
+    // KI-097 (l122): the l122+ SDK selects by d3d12_adapter_luid and ignores
+    // the index; the index stays only so an older build launched from this
+    // launcher keeps its previous (index) behaviour.
+    flag(L"local_user_display_name",display_name),flag(L"d3d12_adapter",std::to_wstring(gpu->index)),
+    flag(L"d3d12_adapter_luid",[&] { const auto t=FormatAdapterLuid(gpu->luid); return std::wstring(t.begin(),t.end()); }()),
     flag(L"resolution_scale",std::to_wstring(target.scale)),
     flag(L"draw_resolution_scale_x",std::to_wstring(target.scale)),
     flag(L"draw_resolution_scale_y",std::to_wstring(target.scale)),
@@ -957,7 +969,7 @@ std::expected<void,std::wstring> LauncherController::State::Start() {
   const auto build_hash=build->fingerprint();
   auto provenance=Text(*directory,L"launch-receipt.txt","MCLA-MANAGED-SESSION-V1\nprofile "+entry->id+
       "\nbuild "+build_hash+"\ngame "+verified_game->fingerprint()+"\ntiming "+std::string(capability->timing==TimingMode::Unlocked?kUnlockedTimingKey:kStockTimingKey)+"\ngpu "+Utf8(Wide(p.gpu_name))+
-      "\nadapter "+std::to_string(*gpu)+"\nscale "+std::to_string(target.scale)+
+      "\nadapter "+std::to_string(gpu->index)+AdapterReceiptLines(*gpu)+"\nscale "+std::to_string(target.scale)+
       "\nrender_target "+std::to_string(target.width)+"x"+std::to_string(target.height)+
       "\nguest_mode "+std::to_string(target.guest_width)+"x"+std::to_string(target.guest_height)+
       "\nvsync "+std::to_string(capability->vsync)+"\nfullscreen "+std::to_string(p.fullscreen)+

@@ -14,6 +14,12 @@
 //     whenever the observation changes (at most 32 lines per caller).
 // With the cvar at its default no guest memory or register is written; the
 // only effect is the reads and the lines.
+// l122: with mcla_guest_single_tile (default off) AND the SDK's extended
+// EDRAM cvar on, the scene call handed 2 samples runs
+// MclaGuestBeginTiledHost (mcla_guest_single_tile.cpp, the original with the
+// row budget raised for 1280x720) instead of the original. With the key off
+// the guard returns kOff without reading any SDK cvar, no line is added and
+// the original runs exactly as before.
 
 #include "mcla_guest_tiling.h"
 
@@ -40,9 +46,37 @@ REXCVAR_DEFINE_BOOL(mcla_guest_collector_2x, false, "MCLA",
     "sample count (dev control; MCLA_GTILE where=shadow)")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
+// l122 (docs/evidence/M11-l122-guest-single-tile-20261212.md).
+REXCVAR_DEFINE_BOOL(mcla_guest_single_tile, false, "MCLA",
+    "Lay out the game's 1280x720 2x main scene in ONE tile (budget 1472 EDRAM "
+    "tiles instead of 1024; colour + depth 2944 tiles) through a host "
+    "transcription of BeginTiledRendering; refused unless the SDK's extended "
+    "EDRAM cvar is on (dev control; MCLA_GTILE1, MCLA_GTILE single_tile=)")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
 namespace {
 
 namespace gt = mcla::guest_tiling;
+namespace gst = mcla::guest_single_tile;
+
+// l122: the guard, decided once at the first BeginTiledRendering call (the
+// graphics plugin, which registers the SDK cvar, is loaded by then; both
+// cvars are init-only). One MCLA_GTILE1 line when the key is set.
+gst::Guard SingleTileGuard() {
+  static const gst::Guard guard = [] {
+    const bool requested = REXCVAR_GET(mcla_guest_single_tile);
+    if (!requested) {
+      return gst::Guard::kOff;
+    }
+    const bool registered = rex::cvar::GetFlagInfo(gst::kExtendedEdramCvar) != nullptr;
+    const std::string text =
+        registered ? rex::cvar::GetFlagByName(gst::kExtendedEdramCvar) : std::string();
+    const gst::Guard g = gst::Decide(true, registered, gst::SdkValueOn(text));
+    MCLA_APP_INFO("{}", gst::GuardLine(g, registered, text));
+    return g;
+  }();
+  return guard;
+}
 
 int32_t Cvar() {
   static const int32_t value = REXCVAR_GET(mcla_guest_msaa_scene);
@@ -113,7 +147,18 @@ REX_EXTERN(sub_8217A470) {
   const bool columns = (ctx.r7.u32 & 1u) != 0;
   const int overlap = static_cast<int32_t>(ctx.r8.u32);
 
-  __imp__sub_8217A470(ctx, base);
+  // l122: with the guest_single_tile key active (SDK extended EDRAM on), the
+  // scene pass handed 2 samples runs the host transcription (the original
+  // with the row budget raised for 1280x720 only); everything else, and
+  // everything with the key off, runs the original generated function.
+  const gst::Guard single_tile = SingleTileGuard();
+  uint32_t budget = gt::kTileBudget;
+  const bool host_begin = gst::UseHostBegin(single_tile, where == gt::Where::kScene, count);
+  if (host_begin) {
+    MclaGuestBeginTiledHost(ctx, base, true, budget);
+  } else {
+    __imp__sub_8217A470(ctx, base);
+  }
 
   o.tiles = S32(base, gt::kTileCount);
   o.msaa = count;
@@ -130,7 +175,12 @@ REX_EXTERN(sub_8217A470) {
   o.width = cover.width;
   o.height = cover.height;
   o.first_span = columns && n > 0 ? rects[0].x2 - rects[0].x1 : cover.first_span;
-  o.rule_tiles = gt::GameTileRule(cover.width, cover.height, count, columns, overlap).count;
+  o.rule_tiles =
+      gt::GameTileRule(cover.width, cover.height, count, columns, overlap, budget).count;
+  if (single_tile == gst::Guard::kActive) {
+    o.budget = budget;
+    o.single_tile = budget != gt::kTileBudget;
+  }
 
   auto &s = SharedState();
   bool write = false;
@@ -138,6 +188,9 @@ REX_EXTERN(sub_8217A470) {
   {
     std::lock_guard guard(s.mutex);
     s.state.cvar = cvar;
+    s.state.single_tile = single_tile;
+    s.state.host_begin_calls += host_begin ? 1 : 0;
+    s.state.raised_calls += o.single_tile ? 1 : 0;
     auto &w = s.state.where[static_cast<size_t>(where)];
     write = gt::Record(w, o, rewrote);
     calls = w.calls;

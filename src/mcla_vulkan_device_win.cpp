@@ -14,6 +14,7 @@
 
 #include "mcla_vulkan_device_win.h"
 
+#include "mcla_launcher_adapter_identity.h"
 #include "mcla_logging.h"
 #include "mcla_vulkan_device_select.h"
 
@@ -58,6 +59,38 @@ std::optional<int32_t> QueryInt32(std::string_view name) {
   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
   if (error != std::errc{} || end != text.data() + text.size()) return std::nullopt;
   return value;
+}
+
+// KI-097 (l122): the d3d12_adapter_luid cvar text ("" when unset or the SDK
+// predates it).
+std::string QueryString(std::string_view name) {
+  const auto *info = rex::cvar::GetFlagInfo(name);
+  if (!info || !info->getter) return {};
+  return info->getter();
+}
+
+// KI-097 (l122): the launcher's adapter by its process-independent LUID. The
+// PCI ids come from this process's DXGI adapter with that LUID; when none has
+// it the LUID alone is still returned (the Vulkan LUID match needs no ids).
+vd::Adapter LauncherAdapterByLuid(const launcher::AdapterLuid &luid, bool &found_in_dxgi) {
+  vd::Adapter result;
+  result.luid = launcher::AdapterLuidBytes(luid);
+  found_in_dxgi = false;
+  Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
+  if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return result;
+  Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
+  for (UINT i = 0; i < 256 && factory->EnumAdapters1(i, &adapter) == S_OK; ++i, adapter.Reset()) {
+    DXGI_ADAPTER_DESC1 desc{};
+    if (FAILED(adapter->GetDesc1(&desc))) continue;
+    if (static_cast<uint32_t>(desc.AdapterLuid.HighPart) != luid.high ||
+        desc.AdapterLuid.LowPart != luid.low)
+      continue;
+    result.vendor_id = desc.VendorId;
+    result.device_id = desc.DeviceId;
+    found_in_dxgi = true;
+    break;
+  }
+  return result;
 }
 
 std::optional<vd::Adapter> LauncherAdapter(int32_t ordinal) {
@@ -196,11 +229,12 @@ void SelectVulkanDeviceForLauncherAdapter() {
     return;
   }
   const int32_t launcher_ordinal = QueryInt32("d3d12_adapter").value_or(-1);
+  const std::string luid_text = QueryString(launcher::kAdapterLuidFlag);
   if (*configured >= 0) {
     MCLA_GPU_INFO(
         "MCLA gpu backend: vulkan device {} (explicit vulkan_device kept); "
-        "launcher d3d12_adapter={}",
-        *configured, launcher_ordinal);
+        "launcher d3d12_adapter={} d3d12_adapter_luid='{}'",
+        *configured, launcher_ordinal, luid_text);
     return;
   }
   std::string failure;
@@ -210,7 +244,27 @@ void SelectVulkanDeviceForLauncherAdapter() {
   const std::vector<vd::Device> devices;
   failure = "built without Vulkan headers";
 #endif
-  const std::optional<vd::Adapter> adapter = LauncherAdapter(launcher_ordinal);
+  // KI-097 (l122): the LUID is the launcher's choice in every process; the
+  // ordinal is the launcher process's enumeration order and only a fallback
+  // for launchers that predate the LUID.
+  std::optional<vd::Adapter> adapter;
+  std::string identity;
+  launcher::AdapterLuid luid;
+  switch (launcher::ClassifyLuidCvar(luid_text, luid)) {
+    case launcher::LuidRequest::kValid: {
+      bool found_in_dxgi = false;
+      adapter = LauncherAdapterByLuid(luid, found_in_dxgi);
+      identity = " by LUID " + luid_text + (found_in_dxgi ? "" : " (no DXGI adapter has it)");
+      break;
+    }
+    case launcher::LuidRequest::kMalformed:
+      identity = " (malformed d3d12_adapter_luid '" + luid_text + "' ignored)";
+      break;
+    case launcher::LuidRequest::kNone:
+      adapter = LauncherAdapter(launcher_ordinal);
+      identity = " by index";
+      break;
+  }
   const vd::Choice choice = vd::Select(*configured, adapter, devices);
   std::string name = "SDK automatic";
   if (choice.index >= 0 && static_cast<size_t>(choice.index) < devices.size())
@@ -220,10 +274,10 @@ void SelectVulkanDeviceForLauncherAdapter() {
     applied = rex::cvar::SetFlagByName("vulkan_device", std::to_string(choice.index));
   MCLA_GPU_INFO(
       "MCLA gpu backend: vulkan device {} '{}' (matched by {}){}; launcher "
-      "d3d12_adapter={}{}; {} Vulkan device(s){}{}",
+      "d3d12_adapter={}{}{}; {} Vulkan device(s){}{}",
       choice.index, name, vd::ReasonName(choice.reason),
       choice.set_cvar ? (applied ? "; vulkan_device set" : "; vulkan_device set FAILED") : "",
-      launcher_ordinal, adapter ? "" : " (unresolved)", devices.size(),
+      launcher_ordinal, identity, adapter ? "" : " (unresolved)", devices.size(),
       failure.empty() ? "" : "; probe: ", failure);
 }
 

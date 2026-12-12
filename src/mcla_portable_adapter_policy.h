@@ -26,6 +26,12 @@ struct AdapterCandidate {
   uint32_t index;
   std::wstring name;
   bool d3d12_capable;
+  // KI-097 (l122): process-independent identity passed to the game as
+  // --d3d12_adapter_luid (the raw index is only valid in this process).
+  uint32_t luid_high = 0;
+  uint32_t luid_low = 0;
+  uint32_t vendor_id = 0;
+  uint32_t device_id = 0;
 };
 
 inline bool ValidAdapterName(std::wstring_view name) {
@@ -40,27 +46,38 @@ inline bool ValidAdapterName(std::wstring_view name) {
   return true;
 }
 
-inline std::optional<uint32_t> SelectExactAdapter(
+// The whole matching candidate (index plus LUID and PCI ids).
+inline std::optional<AdapterCandidate> SelectExactAdapterCandidate(
     std::span<const AdapterCandidate> adapters, std::wstring_view name,
     std::string &error) {
   if (!ValidAdapterName(name)) {
     error = "adapter name must be a nonempty bounded exact DXGI description";
     return std::nullopt;
   }
-  std::optional<uint32_t> selected;
+  std::optional<AdapterCandidate> selected;
   for (const auto &adapter : adapters) {
     if (adapter.name == name && adapter.d3d12_capable) {
       if (selected) {
         error = "adapter name is ambiguous among D3D12-capable DXGI adapters";
         return std::nullopt;
       }
-      selected = adapter.index;
+      selected = adapter;
     }
   }
   if (!selected) {
     error = "exact named D3D12-capable adapter is unavailable; no fallback";
   }
   return selected;
+}
+
+inline std::optional<uint32_t> SelectExactAdapter(
+    std::span<const AdapterCandidate> adapters, std::wstring_view name,
+    std::string &error) {
+  const auto selected = SelectExactAdapterCandidate(adapters, name, error);
+  if (!selected) {
+    return std::nullopt;
+  }
+  return selected->index;
 }
 
 // Named selection must imply D3D12 rather than leaving backend auto-selection.
@@ -124,6 +141,9 @@ inline bool ValidateExplicitGpuConfig(std::string_view text, bool named_adapter,
     }
     if ((gpu_managed && key == "gpu_backend") ||
         (named_adapter && key == "d3d12_adapter") ||
+        // KI-097 (l122): the LUID the launcher passes wins over the index in
+        // the SDK, so TOML (applied after CLI) must not override it either.
+        (named_adapter && key == "d3d12_adapter_luid") ||
         (profile_managed && key == "local_user_display_name")) {
       error = "immutable TOML must omit launcher-managed GPU/profile keys";
       return false;

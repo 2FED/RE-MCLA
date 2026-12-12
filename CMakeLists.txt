@@ -68,7 +68,7 @@ if(MCLA_BUILD_DIAGNOSTIC_TESTS)
     foreach(m9_hook_test IN ITEMS menu_state guest_sampler photo_capture perf_split livery_diag
             readback_sync native_refcount dev_overrides m10_defaults save_copy_guard warp_probe
             album_probe pursuit_probe xma_consume_probe lock_probe ambient_dt_probe
-            step_smoother audio_filter tod guest_msaa guest_tiling traffic_motion)
+            step_smoother audio_filter tod guest_msaa guest_tiling guest_single_tile traffic_motion)
         add_executable(mcla_${m9_hook_test}_test EXCLUDE_FROM_ALL
             tests/mcla_${m9_hook_test}_test.cpp)
         target_include_directories(mcla_${m9_hook_test}_test PRIVATE src)
@@ -116,6 +116,10 @@ if(MCLA_BUILD_DIAGNOSTIC_TESTS)
     # KI-082 traffic motion test checks the collider's matrix branch.
     target_compile_definitions(mcla_guest_tiling_test PRIVATE
         MCLA_GTILE_GENERATED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+    # l122: the one-tile rule and the transcription of sub_8217A470 against the generated body.
+    target_compile_definitions(mcla_guest_single_tile_test PRIVATE
+        MCLA_GST_GENERATED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/generated/default"
+        MCLA_GST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_compile_definitions(mcla_traffic_motion_test PRIVATE
         MCLA_TRAFMOT_GENERATED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
     add_executable(mcla_frame_signal_test EXCLUDE_FROM_ALL
@@ -153,6 +157,11 @@ if(MCLA_BUILD_DIAGNOSTIC_TESTS)
         tests/mcla_portable_adapter_policy_test.cpp)
     target_include_directories(mcla_portable_adapter_policy_test PRIVATE src)
     target_compile_features(mcla_portable_adapter_policy_test PRIVATE cxx_std_23)
+    # KI-097: adapter identity (LUID text, receipt lines) shared by the launchers and the host.
+    add_executable(mcla_launcher_adapter_identity_test EXCLUDE_FROM_ALL
+        tests/mcla_launcher_adapter_identity_test.cpp)
+    target_include_directories(mcla_launcher_adapter_identity_test PRIVATE src)
+    target_compile_features(mcla_launcher_adapter_identity_test PRIVATE cxx_std_23)
     if(WIN32)
         add_executable(mcla_portable_child_fixture EXCLUDE_FROM_ALL
             tests/mcla_portable_child_fixture_win.cpp)
@@ -290,6 +299,8 @@ list(APPEND MCLA_SOURCES
     src/mcla_tod.cpp
     src/mcla_guest_msaa.cpp
     src/mcla_guest_tiling.cpp
+    src/mcla_guest_single_tile.cpp
+    src/mcla_taa_probe.cpp
     src/mcla_traffic_motion.cpp
     src/mcla_xma_consume_probe.cpp)
 # l89 KI-060: the native voice-filter kernels are scalar recurrences. SLP

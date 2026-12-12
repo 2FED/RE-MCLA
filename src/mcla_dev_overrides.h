@@ -620,6 +620,15 @@
 //   KI-090 in an A/B; it changes nothing unless shm_hot or shm_hot_verify is
 //   on). No pair (its own cvar). An SDK without the l121 cvar logs it as
 //   unavailable.
+// - l122 (docs/evidence/M11-l122-guest-single-tile-20261212.md; startup, host
+//   init-only bool; =false writes nothing): guest_single_tile writes true to
+//   mcla_guest_single_tile (default off: the 1280x720 2x main scene laid out
+//   in ONE tile through a host transcription of BeginTiledRendering with the
+//   row budget raised to 1472 EDRAM tiles). The host refuses it (one
+//   MCLA_GTILE1 line, result=refused_...) unless the SDK's extended EDRAM
+//   cvar (mcla::guest_single_tile::kExtendedEdramCvar) is on, so an arm must
+//   also set that SDK key. No pair (its own cvar; with guest_msaa_scene_1x the
+//   scene is handed 1 sample and the key has nothing to do).
 // - Conflict rule (all groups): every key of a true-true kConflictPairs pair
 //   (evaluated on the file as read, so a group of three is resolved as a
 //   whole) loses its value; one kConflict issue is logged for each of those
@@ -853,8 +862,9 @@ enum class Key : uint8_t {
   kShmHot,                   // l120 SDK: shared_memory_hot_compare=true
   kShmHotVerify,             // l120 SDK: shared_memory_hot_compare_verify=true
   kShmHotSpan,               // l121 SDK: shared_memory_hot_compare_span=true
+  kGuestSingleTile,          // l122: mcla_guest_single_tile=true
 };
-inline constexpr size_t kKeyCount = 187;
+inline constexpr size_t kKeyCount = 188;
 
 // When the cvar can be written: host init-only cvars before the guest starts,
 // graphics-plugin cvars once the plugin has registered them. Launcher keys are
@@ -1308,6 +1318,10 @@ inline constexpr std::array<KeyInfo, kKeyCount> kKeys = {{
     // l121: the l120 span-only compare of the hot-page lever (KI-090 A/B
     // only; rexgpu, hot, latched at the next frame end); =true only.
     {"shm_hot_span", Phase::kGraphicsPlugin, "shared_memory_hot_compare_span", "true", ""},
+    // l122: the one-tile 1280x720 2x scene (host init-only bool, before the
+    // guest; refused by the host unless the SDK's extended EDRAM is on);
+    // =true only, =false writes nothing.
+    {"guest_single_tile", Phase::kStartup, "mcla_guest_single_tile", "true", ""},
 }};
 
 // Key pairs that write different values to one cvar (integer, among them

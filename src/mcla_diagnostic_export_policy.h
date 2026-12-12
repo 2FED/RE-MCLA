@@ -147,8 +147,9 @@ inline std::map<std::string, std::string> Receipt(std::string_view bytes) {
   }
   constexpr std::array<std::string_view, 9> required{
       "profile","build","game","timing","gpu","adapter","scale","vsync","fullscreen"};
-  constexpr std::array<std::string_view, 4> optional{
-      "render_target","guest_mode","capability_policy","capability_record"};
+  constexpr std::array<std::string_view, 7> optional{
+      "render_target","guest_mode","capability_policy","capability_record",
+      "adapter_luid","adapter_vendor","adapter_device"};
   for (const auto key : required) Require(fields.contains(std::string(key)));
   for (const auto &[key,value] : fields) {
     (void)value; bool allowed = false;
@@ -158,6 +159,9 @@ inline std::map<std::string, std::string> Receipt(std::string_view bytes) {
   }
   Require(fields.contains("render_target") == fields.contains("guest_mode"));
   Require(fields.contains("capability_policy") == fields.contains("capability_record"));
+  // KI-097: the three adapter identity lines come together or not at all.
+  Require(fields.contains("adapter_luid") == fields.contains("adapter_vendor") &&
+          fields.contains("adapter_luid") == fields.contains("adapter_device"));
   return fields;
 }
 inline std::string_view Vendor(std::string_view gpu) {
