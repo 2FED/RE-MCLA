@@ -637,6 +637,16 @@
 //   the next frame's c0-c15 upload sites (MCLA_TAA_UPL) and up to four
 //   MCLA_TAA_END lines. Read-only diagnostic; other periods need the command
 //   line. No pair (its own cvar).
+// - l122 SDK extended EDRAM
+//   (docs/evidence/M11-l122-sdk-extended-edram-20261212.md; graphics plugin,
+//   rexgpu init-only bool, read once when the D3D12 render-target cache is
+//   initialised, after the plugin load; =false writes nothing):
+//   edram_extended writes true to gpu_edram_extended (default off: a
+//   4096-tile EDRAM with 12-bit render-target bases; D3D12 host render-target
+//   path only, refused with ROV and Vulkan; the transfer elision, draw extent
+//   bound with its deferred claims and rt_update_memo2 levers are forced off;
+//   one MCLA_EDRAM v=1 line). It is the SDK key guest_single_tile needs. No
+//   pair (its own cvar). An SDK without the l122 cvar logs it as unavailable.
 // - Conflict rule (all groups): every key of a true-true kConflictPairs pair
 //   (evaluated on the file as read, so a group of three is resolved as a
 //   whole) loses its value; one kConflict issue is logged for each of those
@@ -872,8 +882,9 @@ enum class Key : uint8_t {
   kShmHotSpan,               // l121 SDK: shared_memory_hot_compare_span=true
   kGuestSingleTile,          // l122: mcla_guest_single_tile=true
   kTaaProbe,                 // l122: mcla_taa_probe=600
+  kEdramExtended,            // l122 SDK: gpu_edram_extended=true
 };
-inline constexpr size_t kKeyCount = 189;
+inline constexpr size_t kKeyCount = 190;
 
 // When the cvar can be written: host init-only cvars before the guest starts,
 // graphics-plugin cvars once the plugin has registered them. Launcher keys are
@@ -1335,6 +1346,10 @@ inline constexpr std::array<KeyInfo, kKeyCount> kKeys = {{
     // period in game frames, default 0 = off; range 0..1000000), before the
     // guest; =true writes 600, =false writes nothing.
     {"taa_probe", Phase::kStartup, "mcla_taa_probe", "600", ""},
+    // l122: the SDK's extended 4096-tile EDRAM (rexgpu init-only bool, read
+    // once at the render-target cache initialisation, after the plugin load);
+    // =true only, =false writes nothing.
+    {"edram_extended", Phase::kGraphicsPlugin, "gpu_edram_extended", "true", ""},
 }};
 
 // Key pairs that write different values to one cvar (integer, among them

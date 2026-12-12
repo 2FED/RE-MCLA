@@ -30,7 +30,7 @@ bool NoValues(const Parsed &parsed) {
 }
 
 void TestWhitelist() {
-  Check(mcla::dev_overrides::kKeyCount == 189, "one hundred and eighty-nine whitelisted names");
+  Check(mcla::dev_overrides::kKeyCount == 190, "one hundred and ninety whitelisted names");
   {
     // l93 time-of-day keys: host init-only ints at startup; the rate keys
     // write mcla_tod_rate (10 / 30 / 0 = freeze), the start keys
@@ -3037,7 +3037,7 @@ void TestWhitelist() {
     // l122 keys: the one-tile 2x scene (host init-only bool) and the
     // temporal-upscaler Stage 0 camera probe (host init-only int period, 600
     // frames), both at startup before the guest; =false writes nothing; no
-    // pair. taa_probe is the last key.
+    // pair. edram_extended (the SDK key, block below) follows taa_probe.
     using mcla::dev_overrides::CvarName;
     using mcla::dev_overrides::CvarText;
     using mcla::dev_overrides::Info;
@@ -3056,8 +3056,8 @@ void TestWhitelist() {
               !taa.overrides_user,
           "l122 key: taa_probe writes 600 to mcla_taa_probe; false writes nothing");
     Check(static_cast<size_t>(Key::kGuestSingleTile) + 1 == static_cast<size_t>(Key::kTaaProbe) &&
-              static_cast<size_t>(Key::kTaaProbe) + 1 == mcla::dev_overrides::kKeyCount,
-          "the l122 keys follow the l121 key; taa_probe is the last");
+              static_cast<size_t>(Key::kTaaProbe) + 1 == static_cast<size_t>(Key::kEdramExtended),
+          "the l122 keys follow the l121 key; edram_extended follows taa_probe");
     for (const auto &pair : mcla::dev_overrides::kConflictPairs) {
       Check(pair.first != Key::kGuestSingleTile && pair.second != Key::kGuestSingleTile &&
                 pair.first != Key::kTaaProbe && pair.second != Key::kTaaProbe,
@@ -3080,6 +3080,48 @@ void TestWhitelist() {
               bad.issues[0].issue == LineIssue::kMalformed &&
               bad.issues[1].issue == LineIssue::kDuplicate,
           "l122 near misses: an integer and a repeat are ignored");
+  }
+  {
+    // l122 SDK key: edram_extended writes true to the rexgpu init-only bool
+    // gpu_edram_extended (extended 4096-tile EDRAM), in the graphics-plugin
+    // phase (the plugin DLL registers it; the render-target cache reads it at
+    // its initialisation, after the plugin load); =false writes nothing; no
+    // pair. It is the last key; guest_single_tile needs it.
+    using mcla::dev_overrides::CvarName;
+    using mcla::dev_overrides::CvarText;
+    using mcla::dev_overrides::Info;
+    using mcla::dev_overrides::TextSource;
+    const auto &edram = Info(Key::kEdramExtended);
+    Check(FindKey("edram_extended") == Key::kEdramExtended &&
+              edram.phase == Phase::kGraphicsPlugin && CvarName(edram) == "gpu_edram_extended" &&
+              CvarText(edram, true) == "true" && CvarText(edram, false).empty() &&
+              edram.true_source == TextSource::kLiteral && !edram.overrides_user,
+          "l122 SDK key: edram_extended writes true to gpu_edram_extended (graphics plugin); "
+          "false writes nothing");
+    Check(static_cast<size_t>(Key::kEdramExtended) + 1 == mcla::dev_overrides::kKeyCount,
+          "edram_extended is the last key");
+    for (const auto &pair : mcla::dev_overrides::kConflictPairs) {
+      Check(pair.first != Key::kEdramExtended && pair.second != Key::kEdramExtended,
+            "the l122 SDK key is in no pair");
+    }
+    Check(!FindKey("gpu_edram_extended") && !FindKey("EDRAM_EXTENDED") &&
+              !FindKey("edram_extended_off") && !FindKey("edram") && !FindKey("edram_ext"),
+          "no variants of the l122 SDK key");
+    const Parsed tile = Parse("edram_extended=true\r\nguest_single_tile=true\r\n");
+    Check(tile.ValueCount() == 2 && tile.issue_count == 0 &&
+              tile.Value(Key::kEdramExtended) == true && tile.Value(Key::kGuestSingleTile) == true,
+          "the single-tile arm body (edram_extended + guest_single_tile) parses (CRLF): no "
+          "conflict");
+    const Parsed with_levers = Parse(
+        "edram_extended=true\nxfer_elide=true\nxfer_extent=true\nrt_memo2=true\n");
+    Check(with_levers.ValueCount() == 4 && with_levers.issue_count == 0,
+          "edram_extended with the levers the SDK forces off: no host conflict (the SDK "
+          "decides)");
+    const Parsed bad = Parse("edram_extended=1\nedram_extended=true\nedram_extended=false\n");
+    Check(bad.ValueCount() == 1 && bad.ignored_lines == 2 &&
+              bad.issues[0].issue == LineIssue::kMalformed &&
+              bad.issues[1].issue == LineIssue::kDuplicate,
+          "l122 SDK key near misses: an integer and a repeat are ignored");
   }
   {
     // M11-007d keys: host init-only bools at startup, true/false written.
@@ -3589,7 +3631,7 @@ void TestWhitelist() {
                           key == Key::kShmCensus || key == Key::kInvalUnwatchedOff ||
                           key == Key::kShmHot || key == Key::kShmHotVerify ||
                           key == Key::kShmHotSpan || key == Key::kGuestSingleTile ||
-                          key == Key::kTaaProbe;
+                          key == Key::kTaaProbe || key == Key::kEdramExtended;
       if (!mapped) {
         Check(CvarName(info) == info.name && CvarText(info, true) == "true" &&
                   CvarText(info, false) == "false",
@@ -4376,7 +4418,7 @@ void TestWhitelist() {
     // (172); l116: plus the two l116 keys (174); l117: plus the six l117 keys
     // (180); l118: plus the two l118 keys (182); l119: plus the two l119 keys
     // (184); l120: plus the two l120 keys (186); l121: plus the l121 key (187);
-    // l122: plus the two l122 keys (189).
+    // l122: plus the three l122 keys (190).
     const std::string l83_false = "ambient_dt_probe=false\n"
                                   "ambient_dt_snapshot=false\n"
                                   "raw_timer_hitch_hold=false\n"
@@ -4489,7 +4531,8 @@ void TestWhitelist() {
                                   "shm_hot_verify=false\n"
                                   "shm_hot_span=false\n"
                                   "guest_single_tile=false\n"
-                                  "taa_probe=false\n";
+                                  "taa_probe=false\n"
+                                  "edram_extended=false\n";
     const std::string l82_false = "cp_bulk_regs=false\n" + l83_false;
     const std::string l81_false = "zero_delay_native=false\n"
                                   "guest_audio_prio_normal=false\n"
@@ -5098,7 +5141,7 @@ void TestRejectedFiles() {
     // above 4 KiB, still about 4 KB of room; l108: 158 keys; l109: 164 keys;
     // l110: 166 keys; l111: 169 keys; l113: 171 keys; l114: 172 keys; l116: 174
     // keys; l117: 180 keys; l118: 182 keys; l119: 184 keys; l120: 186 keys;
-    // l121: 187 keys, 4986 bytes; l122: 189 keys, 5028 bytes, still about 3 KB
+    // l121: 187 keys, 4986 bytes; l122: 190 keys, 5050 bytes, still about 3 KB
     // of room).
     std::string full;
     for (size_t i = 0; i < mcla::dev_overrides::kKeyCount; ++i) {

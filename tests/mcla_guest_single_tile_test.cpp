@@ -274,8 +274,14 @@ void TestTranscription() {
       }
     }
   }
-  Check(!mine.empty() && mine.front() == "REX_FUNC_PROLOGUE(0x8217A470);",
-        "the transcription starts at the prologue");
+  // The transcription opens with "//@" block annotations (skipped by the
+  // comparison below); the first transcribed line is the prologue.
+  size_t first = 0;
+  while (first < mine.size() && mine[first].rfind("//@", 0) == 0) {
+    ++first;
+  }
+  Check(first < mine.size() && mine[first] == "REX_FUNC_PROLOGUE(0x8217A470);",
+        "the transcription starts at the prologue (after its annotations)");
 
   // Walk both: annotations skipped, one change block replacing one line.
   const std::string original_r5 =

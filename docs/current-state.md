@@ -1,6 +1,6 @@
 # Current state and handoff
 
-Updated 2026-11-20, evening (Kyiv). Replace in place; do not append notes. History lives in README-AI 17c
+Updated 2026-12-12 (Kyiv) for l122 in section 1 only; sections 2-8 still describe the state of 2026-11-20 (l118-l121 history: README-AI 17c and the l118-l121 owner-build notes). Replace in place; do not append notes. History lives in README-AI 17c
 (ledger, owner builds, SDK lineage, checkpoint log), docs/M11-priorities.md (dated entries) and the
 evidence files named below. Per-issue status is owned by docs/known-issues.md.
 
@@ -10,10 +10,11 @@ evidence files named below. Per-issue status is owned by docs/known-issues.md.
 origin/main = `6c7b6c1` (pushed). Host submodule pin unchanged at `c63895c` (`v0.20.0.8`); owner and
 volunteer builds use private SDK worktrees and installs (`private/l39-sdk-src` and its worktrees).
 
-Owner decision 2026-11-20: **PC performance work pauses at l117**; next are the Steam Deck and the
-volunteer build. Active: (1) l117v is published and may be sent to testers; (2) Steam Deck run of the
-signed l117 (`private/_archive/misc/l120-DECK-CHECKLIST.txt (the l117 one is archived under private/_archive/misc)`), not run yet; (3) owner checks of l117v in the coming
-days (Deck, other hardware).
+**Active task (owner, 2026-12-12): one-tile scene, temporal upscaler, KI-097 GPU choice.** Work branch `worktree-ki-097-gpu-index` (not merged to main); SDK branch `mcla/m11-l122` = `ef58570` in `private/l39-sdk-src` (local only, not published).
+
+**l122 owner build: built, unit-tested, signed (V1), staged in `private/l122-internal`; NOTHING of it has run on hardware.** Manifest `11733E1B`, mcla.exe `E3F072EE`. Gates: SDK ctest 2472/2472 (one known flake in one of five runs), host 62 test executables, 0 failed, 0 warnings. Contents on top of l121: (1) KI-097 fix, ON: the launcher passes the adapter LUID, the SDK opens exactly that adapter or refuses to start; (2) `taa_probe` (off): camera probe for the upscaler; (3) `edram_extended` (off): SDK EDRAM of 4096 tiles, forces transfer elision, draw-extent bound, deferred claims and rt_memo2 off, render targets twice as tall; (4) `guest_single_tile` (off, needs 3): the 1280x720 2x scene in one tile. Owner steps: `private/l122-CHECKLIST.txt` Runs A-D (A = plain clear, check `MCLA_ADAPTER ... match=1` on the NVIDIA card). Evidence: `docs/evidence/M11-l122-owner-build-20261212.md` and the four `M11-l122-*` notes it links. Recipe: `private/l122-recipes`.
+
+**Next (agent, after the owner's runs):** analyse A-D; temporal upscaler Stage 1 (host jitter + FSR 3.1 native AA at the scene resolve; design note `M11-l122-temporal-upscaler-design-20261212.md`) only after the one-tile path is seen working; a like-for-like 4K comparison with the LARecomp build in `private/larecomp-compare` (its upscaler off). Open: why the adapter order differed between the launcher and game processes on 2026-12-12 (KI-097).
 
 ## 2. What is published
 
