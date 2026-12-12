@@ -1,4 +1,5 @@
 #include "mcla_diagnostic_export_policy.h"
+#include "mcla_launcher_adapter_identity.h"
 
 #include <iostream>
 #include <string>
@@ -402,6 +403,43 @@ int RunTests() {
   for (const auto &[key,value] : {std::pair{"render_target","1920x1080"},{"guest_mode","960x540"},
        {"capability_policy","1"},{"capability_record","capabilities.txt"}}) {
     Fixture f; f.Field(key,value); Reject(f,"optional receipt pairs cannot be partial");
+  }
+  {
+    // KI-097 (l122): the launcher's three adapter identity lines, exactly as
+    // AdapterReceiptLines writes them right after "adapter <index>", are
+    // accepted as a triple and never projected (the LUID is a per-boot local
+    // id; the PCI ids would narrow the GPU below the vendor the export keeps).
+    const AdapterIdentity identity{1, {0x00000000u, 0x0000F3A7u}, 0x10DEu, 0x2D59u};
+    const auto with_identity = [&](Fixture f) {
+      constexpr std::string_view index_line = "\nadapter 1";
+      const auto at = f.receipt.find(std::string(index_line) + "\n");
+      if (at != std::string::npos)
+        f.receipt.insert(at + index_line.size(), mcla::launcher::AdapterReceiptLines(identity));
+      return f;
+    };
+    Check(with_identity(Fixture{}).receipt.find(
+              "\nadapter 1\nadapter_luid 00000000:0000F3A7\nadapter_vendor 0x10DE\n"
+              "adapter_device 0x2D59\nscale 2\n") != std::string::npos,
+          "KI-097 fixture carries the launcher's adapter identity lines");
+    const auto report = Accept(with_identity(Fixture{}),"KI-097 adapter identity lines accepted");
+    const auto text = report.dump();
+    for (const auto *hidden : {"adapter_luid","adapter_vendor","adapter_device","00000000:0000F3A7",
+                               "0000F3A7","0x10DE","0x2D59"})
+      Check(text.find(hidden) == std::string::npos,"KI-097 adapter identity is not projected");
+    Check(report.contains("session_recorded") &&
+              report.at("session_recorded").at("gpu_vendor") == "NVIDIA",
+          "KI-097: the GPU is still reduced to its vendor");
+    Fixture with_target; with_target.Target(1080,true);
+    Accept(with_identity(with_target),"KI-097 identity lines with a capability record accepted");
+    for (const auto *drop : {"adapter_luid","adapter_vendor","adapter_device"}) {
+      Fixture f = with_identity(Fixture{}); f.Drop(drop);
+      Reject(f,"KI-097 adapter identity lines cannot be partial");
+    }
+    Fixture luid_only; luid_only.Field("adapter_luid","00000000:0000F3A7");
+    Reject(luid_only,"KI-097 adapter_luid alone rejected");
+    Fixture duplicate = with_identity(Fixture{});
+    duplicate.receipt += "adapter_luid 00000000:0000F3A7\n";
+    Reject(duplicate,"KI-097 duplicate adapter_luid rejected");
   }
   {
     Fixture f; f.Target(1080,false); f.Field("scale","1"); Reject(f,"tuple scale mismatch rejected");

@@ -244,3 +244,53 @@ occurrences). Optionally add an l122 block like the l121 one at line 2076.
   traced.
 - Visual and performance effects are unmeasured. The expectation is about half the scene draws at
   guest 1280x720 2x, as on the 1080p target's one-tile path.
+
+## 9. l122 host loose ends (2026-12-12, follow-up agent)
+
+Done by reading only: **nothing was compiled, configured or run.** Section 7's test edits are now
+applied, plus the TAA probe key and the KI-097 export-policy cases.
+
+- **New key `taa_probe`** (`src/mcla_dev_overrides.h`): `Key::kTaaProbe` (last), `kKeyCount`
+  188 -> **189**, `{"taa_probe", Phase::kStartup, "mcla_taa_probe", "600", ""}`: `=true` writes 600
+  (the init-only int32 `mcla_taa_probe`, range 0..1000000, `src/mcla_taa_probe.cpp:42`),
+  `=false` writes nothing; no pair. It is documented in the header comment list.
+  `src/mcla_m10_defaults.h`: `"mcla_taa_probe"` added to `kNeverWrittenCvars` (135 -> **136**,
+  counted from the table).
+- **`tests/mcla_dev_overrides_test.cpp`:** count 187 -> 189. The l121 "last key" check now says
+  the l122 keys follow it. A new l122 block covers both keys (phase, cvar, texts, position, no
+  pair, variants, arm parse, near misses). Both keys are in `mapped`, and `l83_false` gains
+  `guest_single_tile=false` and `taa_probe=false`. Two older negatives,
+  `!FindKey("guest_single_tile")` in the l107 and l118 blocks, would now fail; they check
+  `!FindKey("mcla_guest_single_tile")` instead. Full CRLF arm (sum of `name=false\r\n` over the
+  table): l121 4986 bytes, with guest_single_tile 5011, with both **5028**. So the old
+  `< 5000` bound already failed after the single-tile key; it is now `< 5500`. The 8190-byte fill
+  still fits.
+- **`tests/mcla_m10_defaults_test.cpp`:** all 44 `kNeverWrittenCvars.size() == 134` -> `136`
+  (section 7's "135, 48 occurrences" was stale). New `TestL122Keys` covers both keys (never
+  written, `=false` writes nothing, no line wins over a default, arms touch no default).
+- **`tests/mcla_diagnostic_export_policy_test.cpp`:** the fixture receipt with
+  `AdapterReceiptLines` inserted after `adapter 1` (the launcher's exact format and order)
+  projects, also with a capability record. A missing line, `adapter_luid` alone, or a duplicate
+  is rejected. The report contains none of the identity keys or values, and `gpu_vendor` stays
+  `NVIDIA`.
+  **Decision: the KI-097 fields are not projected.** The LUID is a per-boot local id, and the
+  PCI ids would narrow the GPU below the vendor the export keeps. `ProjectLiveMetadata` already
+  reads only the listed fields, and the receipt is only a read-pinned input (not copied out), so
+  the policy is unchanged. The values themselves are not format-checked (only bounded at 1024
+  bytes), which is harmless while they are not projected.
+- **Read-through review, no fix needed:**
+  - `struct PPCContext;` matches the SDK (global struct, `rex/ppc/context.h:35`).
+  - All four hooked functions are `DEFINE_REX_FUNC` (weak alias plus `__imp__`). Each has exactly
+    one host override: `sub_8217A470` in guest_tiling, the other three in taa_probe.
+  - Every call, `__savegprlr_14` / `__restgprlr_14`, `ppc_trap`, `REX_CALL_INDIRECT_FUNC` and the
+    prologue in the transcription are declared in `generated/default/mcla_init.h`.
+  - A text diff, run with the test's rule (trim; skip `//@`; the change block stands for the
+    original line), finds the transcription identical to the generated body: 915 lines each.
+  - The cvar API (`GetFlagInfo` / `->getter` / `GetFlagByName`), the namespaces
+    (`mcla::launcher` in the controller and the Vulkan file) and the `vd::Adapter::luid` type all
+    agree with `AdapterLuidBytes`.
+  - The CMake wiring is complete. The gate discovers `*_test` targets itself, so section 7 step 4
+    needs no list edit.
+- **Open:** no dev-override key sets the SDK's `gpu_edram_extended`, so an overrides-file arm
+  cannot activate `guest_single_tile` yet (it logs `refused_*`). Add one when the SDK name is
+  final.

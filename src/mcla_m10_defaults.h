@@ -252,7 +252,7 @@ inline constexpr std::array<std::string_view, 2> kWindowsOnlyCvars = {
 // Cvars never written by this module (see above). The unit test checks that
 // none is in kDefaults and that every non-launcher override key writes either
 // a kDefaults cvar or one of these.
-inline constexpr std::array<std::string_view, 135> kNeverWrittenCvars = {
+inline constexpr std::array<std::string_view, 136> kNeverWrittenCvars = {
     "memory_watch_probes",
     "mcla_readback_sync_composite",
     "d3d12_readback_sync_composite",
@@ -545,6 +545,9 @@ inline constexpr std::array<std::string_view, 135> kNeverWrittenCvars = {
     // owner key guest_single_tile only; refused without the SDK's extended
     // EDRAM).
     "mcla_guest_single_tile",
+    // l122: the temporal-upscaler Stage 0 camera probe (host init-only int,
+    // default 0 = off; owner key taa_probe only, which writes 600).
+    "mcla_taa_probe",
 };
 
 constexpr bool IsNeverWritten(std::string_view cvar) {

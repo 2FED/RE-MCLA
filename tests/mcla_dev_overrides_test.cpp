@@ -30,7 +30,7 @@ bool NoValues(const Parsed &parsed) {
 }
 
 void TestWhitelist() {
-  Check(mcla::dev_overrides::kKeyCount == 187, "one hundred and eighty-seven whitelisted names");
+  Check(mcla::dev_overrides::kKeyCount == 189, "one hundred and eighty-nine whitelisted names");
   {
     // l93 time-of-day keys: host init-only ints at startup; the rate keys
     // write mcla_tod_rate (10 / 30 / 0 = freeze), the start keys
@@ -2179,7 +2179,7 @@ void TestWhitelist() {
     Check(pairs == 2, "one l107 pair (counted from both keys)");
     Check(!FindKey("mcla_guest_msaa_scene") && !FindKey("guest_msaa_scene") &&
               !FindKey("guest_msaa_scene_4x") && !FindKey("guest_msaa_scene_1X") &&
-              !FindKey("guest_single_tile") && !FindKey("traffic_motion") &&
+              !FindKey("mcla_guest_single_tile") && !FindKey("traffic_motion") &&
               !FindKey("mcla_traffic_motion_probe") && !FindKey("resolve_fill") &&
               !FindKey("resolve_fill_on") &&
               !FindKey("resolve_resolution_scale_fill_half_pixel_offset"),
@@ -2873,8 +2873,9 @@ void TestWhitelist() {
     }
     Check(!FindKey("rt_memo2_verify") && !FindKey("RT_MEMO2") && !FindKey("rt_memo_2") &&
               !FindKey("d3d12_rt_update_memo2") && !FindKey("rt_memo2_on") &&
-              !FindKey("guest_single_tile") && !FindKey("gpu_edram_extended"),
-          "no variants of the l118 key; no single-tile key (l118 fell back)");
+              !FindKey("mcla_guest_single_tile") && !FindKey("gpu_edram_extended"),
+          "no variants of the l118 key; no single-tile cvar or SDK EDRAM key (l118 fell "
+          "back; l122 added guest_single_tile)");
     const Parsed verify =
         Parse("rt_memo2=true\r\nrt_memo_verify=true\r\n");
     Check(verify.ValueCount() == 2 && verify.issue_count == 0 &&
@@ -3007,8 +3008,9 @@ void TestWhitelist() {
               span.true_source == TextSource::kLiteral && !span.overrides_user,
           "l121 key: shm_hot_span writes true to shared_memory_hot_compare_span; false writes "
           "nothing");
-    Check(static_cast<size_t>(Key::kShmHotSpan) + 1 == mcla::dev_overrides::kKeyCount,
-          "the l121 key follows the l120 keys and is the last");
+    Check(static_cast<size_t>(Key::kShmHotSpan) + 1 ==
+              static_cast<size_t>(Key::kGuestSingleTile),
+          "the l121 key follows the l120 keys; the l122 keys follow it");
     for (const auto &pair : mcla::dev_overrides::kConflictPairs) {
       Check(pair.first != Key::kShmHotSpan && pair.second != Key::kShmHotSpan,
             "the l121 key is in no pair");
@@ -3030,6 +3032,54 @@ void TestWhitelist() {
               bad.issues[0].issue == LineIssue::kMalformed &&
               bad.issues[1].issue == LineIssue::kDuplicate,
           "l121 near misses: an integer and a repeat are ignored");
+  }
+  {
+    // l122 keys: the one-tile 2x scene (host init-only bool) and the
+    // temporal-upscaler Stage 0 camera probe (host init-only int period, 600
+    // frames), both at startup before the guest; =false writes nothing; no
+    // pair. taa_probe is the last key.
+    using mcla::dev_overrides::CvarName;
+    using mcla::dev_overrides::CvarText;
+    using mcla::dev_overrides::Info;
+    using mcla::dev_overrides::TextSource;
+    const auto &tile = Info(Key::kGuestSingleTile);
+    Check(FindKey("guest_single_tile") == Key::kGuestSingleTile && tile.phase == Phase::kStartup &&
+              CvarName(tile) == "mcla_guest_single_tile" && CvarText(tile, true) == "true" &&
+              CvarText(tile, false).empty() && tile.true_source == TextSource::kLiteral &&
+              !tile.overrides_user,
+          "l122 key: guest_single_tile writes true to mcla_guest_single_tile; false writes "
+          "nothing");
+    const auto &taa = Info(Key::kTaaProbe);
+    Check(FindKey("taa_probe") == Key::kTaaProbe && taa.phase == Phase::kStartup &&
+              CvarName(taa) == "mcla_taa_probe" && CvarText(taa, true) == "600" &&
+              CvarText(taa, false).empty() && taa.true_source == TextSource::kLiteral &&
+              !taa.overrides_user,
+          "l122 key: taa_probe writes 600 to mcla_taa_probe; false writes nothing");
+    Check(static_cast<size_t>(Key::kGuestSingleTile) + 1 == static_cast<size_t>(Key::kTaaProbe) &&
+              static_cast<size_t>(Key::kTaaProbe) + 1 == mcla::dev_overrides::kKeyCount,
+          "the l122 keys follow the l121 key; taa_probe is the last");
+    for (const auto &pair : mcla::dev_overrides::kConflictPairs) {
+      Check(pair.first != Key::kGuestSingleTile && pair.second != Key::kGuestSingleTile &&
+                pair.first != Key::kTaaProbe && pair.second != Key::kTaaProbe,
+            "the l122 keys are in no pair");
+    }
+    Check(!FindKey("mcla_taa_probe") && !FindKey("TAA_PROBE") && !FindKey("taa_probe_600") &&
+              !FindKey("taa") && !FindKey("guest_single_tile_off") &&
+              !FindKey("GUEST_SINGLE_TILE") && !FindKey("single_tile"),
+          "no variants of the l122 keys");
+    const Parsed arm = Parse("guest_single_tile=true\r\ntaa_probe=true\r\n");
+    Check(arm.ValueCount() == 2 && arm.issue_count == 0 &&
+              arm.Value(Key::kGuestSingleTile) == true && arm.Value(Key::kTaaProbe) == true,
+          "the l122 body parses (CRLF): no conflict");
+    const Parsed with_scene =
+        Parse("guest_msaa_scene_2x=true\ncollector_2x=true\nguest_single_tile=true\n");
+    Check(with_scene.ValueCount() == 3 && with_scene.issue_count == 0,
+          "guest_single_tile with the l107 scene and collector keys: no conflict");
+    const Parsed bad = Parse("taa_probe=600\ntaa_probe=true\ntaa_probe=false\n");
+    Check(bad.ValueCount() == 1 && bad.ignored_lines == 2 &&
+              bad.issues[0].issue == LineIssue::kMalformed &&
+              bad.issues[1].issue == LineIssue::kDuplicate,
+          "l122 near misses: an integer and a repeat are ignored");
   }
   {
     // M11-007d keys: host init-only bools at startup, true/false written.
@@ -3538,7 +3588,8 @@ void TestWhitelist() {
                           key == Key::kRtMemo2 || key == Key::kVbSkipValidateOff ||
                           key == Key::kShmCensus || key == Key::kInvalUnwatchedOff ||
                           key == Key::kShmHot || key == Key::kShmHotVerify ||
-                          key == Key::kShmHotSpan;
+                          key == Key::kShmHotSpan || key == Key::kGuestSingleTile ||
+                          key == Key::kTaaProbe;
       if (!mapped) {
         Check(CvarName(info) == info.name && CvarText(info, true) == "true" &&
                   CvarText(info, false) == "false",
@@ -4324,7 +4375,8 @@ void TestWhitelist() {
     // l111: plus the three l111 controls (169); l113: plus the two l113 keys (171); l114: plus the l114 key
     // (172); l116: plus the two l116 keys (174); l117: plus the six l117 keys
     // (180); l118: plus the two l118 keys (182); l119: plus the two l119 keys
-    // (184); l120: plus the two l120 keys (186); l121: plus the l121 key (187).
+    // (184); l120: plus the two l120 keys (186); l121: plus the l121 key (187);
+    // l122: plus the two l122 keys (189).
     const std::string l83_false = "ambient_dt_probe=false\n"
                                   "ambient_dt_snapshot=false\n"
                                   "raw_timer_hitch_hold=false\n"
@@ -4435,7 +4487,9 @@ void TestWhitelist() {
                                   "inval_unwatched_off=false\n"
                                   "shm_hot=false\n"
                                   "shm_hot_verify=false\n"
-                                  "shm_hot_span=false\n";
+                                  "shm_hot_span=false\n"
+                                  "guest_single_tile=false\n"
+                                  "taa_probe=false\n";
     const std::string l82_false = "cp_bulk_regs=false\n" + l83_false;
     const std::string l81_false = "zero_delay_native=false\n"
                                   "guest_audio_prio_normal=false\n"
@@ -5044,12 +5098,13 @@ void TestRejectedFiles() {
     // above 4 KiB, still about 4 KB of room; l108: 158 keys; l109: 164 keys;
     // l110: 166 keys; l111: 169 keys; l113: 171 keys; l114: 172 keys; l116: 174
     // keys; l117: 180 keys; l118: 182 keys; l119: 184 keys; l120: 186 keys;
-    // l121: 187 keys).
+    // l121: 187 keys, 4986 bytes; l122: 189 keys, 5028 bytes, still about 3 KB
+    // of room).
     std::string full;
     for (size_t i = 0; i < mcla::dev_overrides::kKeyCount; ++i) {
       full += std::string(mcla::dev_overrides::kKeys[i].name) + "=false\r\n";
     }
-    Check(full.size() > 4096 && full.size() < 5000, "full arm size");
+    Check(full.size() > 4096 && full.size() < 5500, "full arm size");
     // A long comment block (CRLF lines of 100 bytes) up to 8190 bytes.
     while (full.size() + 100 <= 8190) {
       full += "# " + std::string(96, 'x') + "\r\n";

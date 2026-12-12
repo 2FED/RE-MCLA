@@ -629,6 +629,14 @@
 //   cvar (mcla::guest_single_tile::kExtendedEdramCvar) is on, so an arm must
 //   also set that SDK key. No pair (its own cvar; with guest_msaa_scene_1x the
 //   scene is handed 1 sample and the key has nothing to do).
+// - l122 temporal upscaler Stage 0
+//   (docs/evidence/M11-l122-temporal-upscaler-design-20261212.md; startup,
+//   host init-only int; =false writes nothing): taa_probe writes 600 to
+//   mcla_taa_probe (default 0 = off; mcla_taa_probe.cpp): every 600 game
+//   frames one MCLA_TAA_CAM line (main-scene camera, view, projection), then
+//   the next frame's c0-c15 upload sites (MCLA_TAA_UPL) and up to four
+//   MCLA_TAA_END lines. Read-only diagnostic; other periods need the command
+//   line. No pair (its own cvar).
 // - Conflict rule (all groups): every key of a true-true kConflictPairs pair
 //   (evaluated on the file as read, so a group of three is resolved as a
 //   whole) loses its value; one kConflict issue is logged for each of those
@@ -863,8 +871,9 @@ enum class Key : uint8_t {
   kShmHotVerify,             // l120 SDK: shared_memory_hot_compare_verify=true
   kShmHotSpan,               // l121 SDK: shared_memory_hot_compare_span=true
   kGuestSingleTile,          // l122: mcla_guest_single_tile=true
+  kTaaProbe,                 // l122: mcla_taa_probe=600
 };
-inline constexpr size_t kKeyCount = 188;
+inline constexpr size_t kKeyCount = 189;
 
 // When the cvar can be written: host init-only cvars before the guest starts,
 // graphics-plugin cvars once the plugin has registered them. Launcher keys are
@@ -1322,6 +1331,10 @@ inline constexpr std::array<KeyInfo, kKeyCount> kKeys = {{
     // guest; refused by the host unless the SDK's extended EDRAM is on);
     // =true only, =false writes nothing.
     {"guest_single_tile", Phase::kStartup, "mcla_guest_single_tile", "true", ""},
+    // l122: the temporal-upscaler Stage 0 camera probe (host init-only int
+    // period in game frames, default 0 = off; range 0..1000000), before the
+    // guest; =true writes 600, =false writes nothing.
+    {"taa_probe", Phase::kStartup, "mcla_taa_probe", "600", ""},
 }};
 
 // Key pairs that write different values to one cvar (integer, among them
