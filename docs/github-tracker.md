@@ -2,7 +2,7 @@
 
 Created 2026-12-26 on the owner's request: every non-closed row of [known-issues.md](known-issues.md) and every planned task has an issue on GitHub (`2FED/RE-MCLA`). `known-issues.md`, `README-AI` and `M11-priorities.md` remain the source of truth; update the issue when a row or task changes status, and close it when the row closes.
 
-Raw artifacts are NOT uploaded: the repository is public and F10 packages / session folders can contain save copies, process dumps and local paths. Each bug issue lists its artifacts by name, location and size. Inventory with paths: `private/github-tracker-20261226/` (open-issues.json, plan.json, tracker.json).
+Sanitized raw diagnostics are attached per bug as release assets `evidence-KI-nnn` (owner-approved 2026-12-26): F10 state/log tail/manifest/report/frame (PNG), runtime logs, session mcla.log and launch configuration. Save copies, process dumps, save snapshots, launch receipts, videos and tester material are never uploaded (the repository is public). Build script: `private/github-tracker-20261226/build_evidence.py` (whitelist), upload: `upload.py`. Inventory with paths: `private/github-tracker-20261226/` (open-issues.json, plan.json, tracker.json).
 
 Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy, not a defect).
 
@@ -18,66 +18,66 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 
 ## Known issues
 
-| KI | Issue | Name | Artifacts on disk, MB |
+| KI | Issue | Name | Evidence asset, MB |
 |---|---|---|---|
-| KI-003 | [#85](https://github.com/2FED/RE-MCLA/issues/85) | Intro and Bink video playback was never verified | 555 |
-| KI-004 | [#86](https://github.com/2FED/RE-MCLA/issues/86) | Project depends on its own patched fork of the ReXGlue SDK | 0 |
-| KI-007 | [#87](https://github.com/2FED/RE-MCLA/issues/87) | Unimplemented SDK system calls return arbitrary values | 1 |
-| KI-008 | [#88](https://github.com/2FED/RE-MCLA/issues/88) | Guest threads could start before their data was ready | 0 |
-| KI-009 | [#89](https://github.com/2FED/RE-MCLA/issues/89) | Crash reports lack game context for some fatal errors | 0 |
-| KI-010 | [#90](https://github.com/2FED/RE-MCLA/issues/90) | SDK can hang on exit when the audio thread is stopped by force | 164 |
-| KI-014 | [#91](https://github.com/2FED/RE-MCLA/issues/91) | Playing your own music through the Xbox music player is not supported | 2 |
-| KI-015 | [#92](https://github.com/2FED/RE-MCLA/issues/92) | Traffic lights and trees show a dotted, shimmering pattern | 22 |
-| KI-016 | [#93](https://github.com/2FED/RE-MCLA/issues/93) | Minimap flickers now and then (early report) | 195 |
-| KI-017 | [#94](https://github.com/2FED/RE-MCLA/issues/94) | Music stops after a short time while other sounds continue | 2 |
-| KI-019 | [#95](https://github.com/2FED/RE-MCLA/issues/95) | Underbody neon shows a hard diamond shape on the ground | 3 |
-| KI-020 | [#96](https://github.com/2FED/RE-MCLA/issues/96) | White cars glow and lose their shading in daylight | 3 |
-| KI-023 | [#97](https://github.com/2FED/RE-MCLA/issues/97) | Graphics driver crashed after 1 h 42 min while streaming | 41 |
-| KI-026 | [#98](https://github.com/2FED/RE-MCLA/issues/98) | Camera stays in the sky after "Race Back" and never returns | 40 |
-| KI-027 | [#99](https://github.com/2FED/RE-MCLA/issues/99) | Steam Deck runs well below 30 fps | 628 |
-| KI-028 | [#100](https://github.com/2FED/RE-MCLA/issues/100) | Save branches could be mixed up when moving profiles | 45 |
-| KI-029 | [#101](https://github.com/2FED/RE-MCLA/issues/101) | Unfinished F10 folder can block the next game start (old build) | 0 |
-| KI-030 | [#102](https://github.com/2FED/RE-MCLA/issues/102) | Game start could time out under Proton because of a runtime bug | 0 |
-| KI-032 | [#103](https://github.com/2FED/RE-MCLA/issues/103) | Building signs turn into flat colour blocks at 4K | 217 |
-| KI-033 | [#104](https://github.com/2FED/RE-MCLA/issues/104) | Car vinyls look less sharp outside the vinyl editor | 852 |
-| KI-036 | [#105](https://github.com/2FED/RE-MCLA/issues/105) | Distant objects pop in while driving | 60 |
-| KI-038 | [#106](https://github.com/2FED/RE-MCLA/issues/106) | Billboards and street signs show a coloured placeholder texture | 31 |
-| KI-041 | [#107](https://github.com/2FED/RE-MCLA/issues/107) | Lights and bushes flicker at night in Unlocked mode | 334 |
-| KI-043 | [#108](https://github.com/2FED/RE-MCLA/issues/108) | Wrong lighting on the race victory screen in Unlocked mode | 32 |
-| KI-047 | [#109](https://github.com/2FED/RE-MCLA/issues/109) | Police car livery drawn with bars or missing panels | 523 |
-| KI-048 | [#110](https://github.com/2FED/RE-MCLA/issues/110) | Video memory runs over budget on 8 GB cards at high resolution | 108 |
-| KI-052 | [#111](https://github.com/2FED/RE-MCLA/issues/111) | Steam on-screen keyboard does not work in the launcher under Proton | 0 |
-| KI-054 | [#112](https://github.com/2FED/RE-MCLA/issues/112) | Traffic cars and camera jump when the frame rate drops | 9 |
-| KI-056 | [#113](https://github.com/2FED/RE-MCLA/issues/113) | Photo album preview shows an old photo instead of the new one | 201 |
-| KI-057 | [#114](https://github.com/2FED/RE-MCLA/issues/114) | Game runs in a small window on the Steam Deck at first start | 21 |
-| KI-059 | [#115](https://github.com/2FED/RE-MCLA/issues/115) | F10 state report has an empty graphics block under D3D12 | 0 |
-| KI-060 | [#116](https://github.com/2FED/RE-MCLA/issues/116) | Sound crackles on the Steam Deck when many voices play | 299 |
-| KI-062 | [#117](https://github.com/2FED/RE-MCLA/issues/117) | Vulkan backend draws the player car black, without its livery | 345 |
-| KI-063 | [#118](https://github.com/2FED/RE-MCLA/issues/118) | Unlocked frame rate never activates with the Vulkan backend | 60 |
-| KI-064 | [#119](https://github.com/2FED/RE-MCLA/issues/119) | A stray file in the sessions folder disables START GAME | 0 |
-| KI-067 | [#120](https://github.com/2FED/RE-MCLA/issues/120) | Game slows to about 20 fps for minutes while the PC is busy | 355 |
-| KI-072 | [#121](https://github.com/2FED/RE-MCLA/issues/121) | Frame rate dips in dense daylight city scenes | 982 |
-| KI-073 | [#122](https://github.com/2FED/RE-MCLA/issues/122) | Photo album: no way to delete or export photos | 0 |
-| KI-074 | [#123](https://github.com/2FED/RE-MCLA/issues/123) | Buildings, fences and signs flicker at night in Unlocked mode | 1500 |
-| KI-075 | [#124](https://github.com/2FED/RE-MCLA/issues/124) | Copy Profile dialog opens with an empty destination folder | 0 |
-| KI-076 | [#125](https://github.com/2FED/RE-MCLA/issues/125) | Picture looks torn or uneven on 60 Hz displays in Unlocked mode | 530 |
-| KI-077 | [#126](https://github.com/2FED/RE-MCLA/issues/126) | Bloom sometimes far too strong on lights, signs and characters | 632 |
-| KI-078 | [#127](https://github.com/2FED/RE-MCLA/issues/127) | One white flash of the whole screen during play | 193 |
-| KI-079 | [#128](https://github.com/2FED/RE-MCLA/issues/128) | Trees blink for about a second at 06:00 in-game | 334 |
-| KI-080 | [#129](https://github.com/2FED/RE-MCLA/issues/129) | Ocean shimmers slightly while driving along the shore | 63 |
-| KI-081 | [#130](https://github.com/2FED/RE-MCLA/issues/130) | World textures flash white on the integrated AMD Radeon 860M | 57 |
-| KI-082 | [#131](https://github.com/2FED/RE-MCLA/issues/131) | Nearby moving traffic cars tremble | 842 |
-| KI-085 | [#132](https://github.com/2FED/RE-MCLA/issues/132) | Graphics device hang (TDR) at race start with a diagnostic build arm | 4 |
-| KI-086 | [#133](https://github.com/2FED/RE-MCLA/issues/133) | Possible short black flash of the whole screen | 483 |
-| KI-088 | [#134](https://github.com/2FED/RE-MCLA/issues/134) | Rewritten vertex buffers can be drawn with old data | 79 |
-| KI-089 | [#135](https://github.com/2FED/RE-MCLA/issues/135) | Chain-link fences flicker with the one-tile 1x scene option | 60 |
-| KI-090 | [#136](https://github.com/2FED/RE-MCLA/issues/136) | Minimap blinks or turns into a white square for a moment | 790 |
-| KI-091 | [#137](https://github.com/2FED/RE-MCLA/issues/137) | Cockpit view: gauge needles and digits blink out | 140 |
-| KI-092 | [#138](https://github.com/2FED/RE-MCLA/issues/138) | Steering wheel keeps vibrating after the car is repaired | 8 |
-| KI-093 | [#139](https://github.com/2FED/RE-MCLA/issues/139) | Cockpit view: roof console glows bright mint green | 203 |
-| KI-094 | [#140](https://github.com/2FED/RE-MCLA/issues/140) | Cockpit view: rear-view mirror is extremely blurry | 153 |
-| KI-096 | [#141](https://github.com/2FED/RE-MCLA/issues/141) | Cockpit view: triangular gap in the roof arch at some angles | 63 |
-| KI-097 | [#142](https://github.com/2FED/RE-MCLA/issues/142) | Launcher starts the game on the wrong GPU on hybrid laptops | 55 |
+| KI-003 | [#85](https://github.com/2FED/RE-MCLA/issues/85) | Intro and Bink video playback was never verified | - |
+| KI-004 | [#86](https://github.com/2FED/RE-MCLA/issues/86) | Project depends on its own patched fork of the ReXGlue SDK | - |
+| KI-007 | [#87](https://github.com/2FED/RE-MCLA/issues/87) | Unimplemented SDK system calls return arbitrary values | - |
+| KI-008 | [#88](https://github.com/2FED/RE-MCLA/issues/88) | Guest threads could start before their data was ready | - |
+| KI-009 | [#89](https://github.com/2FED/RE-MCLA/issues/89) | Crash reports lack game context for some fatal errors | - |
+| KI-010 | [#90](https://github.com/2FED/RE-MCLA/issues/90) | SDK can hang on exit when the audio thread is stopped by force | - |
+| KI-014 | [#91](https://github.com/2FED/RE-MCLA/issues/91) | Playing your own music through the Xbox music player is not supported | - |
+| KI-015 | [#92](https://github.com/2FED/RE-MCLA/issues/92) | Traffic lights and trees show a dotted, shimmering pattern | - |
+| KI-016 | [#93](https://github.com/2FED/RE-MCLA/issues/93) | Minimap flickers now and then (early report) | [28.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-016/KI-016.zip) |
+| KI-017 | [#94](https://github.com/2FED/RE-MCLA/issues/94) | Music stops after a short time while other sounds continue | - |
+| KI-019 | [#95](https://github.com/2FED/RE-MCLA/issues/95) | Underbody neon shows a hard diamond shape on the ground | [3.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-019/KI-019.zip) |
+| KI-020 | [#96](https://github.com/2FED/RE-MCLA/issues/96) | White cars glow and lose their shading in daylight | [3.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-020/KI-020.zip) |
+| KI-023 | [#97](https://github.com/2FED/RE-MCLA/issues/97) | Graphics driver crashed after 1 h 42 min while streaming | - |
+| KI-026 | [#98](https://github.com/2FED/RE-MCLA/issues/98) | Camera stays in the sky after "Race Back" and never returns | [0.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-026/KI-026.zip) |
+| KI-027 | [#99](https://github.com/2FED/RE-MCLA/issues/99) | Steam Deck runs well below 30 fps | [66.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-027/KI-027.zip) |
+| KI-028 | [#100](https://github.com/2FED/RE-MCLA/issues/100) | Save branches could be mixed up when moving profiles | - |
+| KI-029 | [#101](https://github.com/2FED/RE-MCLA/issues/101) | Unfinished F10 folder can block the next game start (old build) | - |
+| KI-030 | [#102](https://github.com/2FED/RE-MCLA/issues/102) | Game start could time out under Proton because of a runtime bug | - |
+| KI-032 | [#103](https://github.com/2FED/RE-MCLA/issues/103) | Building signs turn into flat colour blocks at 4K | [18.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-032/KI-032.zip) |
+| KI-033 | [#104](https://github.com/2FED/RE-MCLA/issues/104) | Car vinyls look less sharp outside the vinyl editor | [4.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-033/KI-033.zip) |
+| KI-036 | [#105](https://github.com/2FED/RE-MCLA/issues/105) | Distant objects pop in while driving | [7.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-036/KI-036.zip) |
+| KI-038 | [#106](https://github.com/2FED/RE-MCLA/issues/106) | Billboards and street signs show a coloured placeholder texture | [6.3](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-038/KI-038.zip) |
+| KI-041 | [#107](https://github.com/2FED/RE-MCLA/issues/107) | Lights and bushes flicker at night in Unlocked mode | [53.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-041/KI-041.zip) |
+| KI-043 | [#108](https://github.com/2FED/RE-MCLA/issues/108) | Wrong lighting on the race victory screen in Unlocked mode | [3.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-043/KI-043.zip) |
+| KI-047 | [#109](https://github.com/2FED/RE-MCLA/issues/109) | Police car livery drawn with bars or missing panels | [96.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-047/KI-047.zip) |
+| KI-048 | [#110](https://github.com/2FED/RE-MCLA/issues/110) | Video memory runs over budget on 8 GB cards at high resolution | [10.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-048/KI-048.zip) |
+| KI-052 | [#111](https://github.com/2FED/RE-MCLA/issues/111) | Steam on-screen keyboard does not work in the launcher under Proton | - |
+| KI-054 | [#112](https://github.com/2FED/RE-MCLA/issues/112) | Traffic cars and camera jump when the frame rate drops | [1.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-054/KI-054.zip) |
+| KI-056 | [#113](https://github.com/2FED/RE-MCLA/issues/113) | Photo album preview shows an old photo instead of the new one | [15.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-056/KI-056.zip) |
+| KI-057 | [#114](https://github.com/2FED/RE-MCLA/issues/114) | Game runs in a small window on the Steam Deck at first start | [1.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-057/KI-057.zip) |
+| KI-059 | [#115](https://github.com/2FED/RE-MCLA/issues/115) | F10 state report has an empty graphics block under D3D12 | - |
+| KI-060 | [#116](https://github.com/2FED/RE-MCLA/issues/116) | Sound crackles on the Steam Deck when many voices play | [66.3](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-060/KI-060.zip) |
+| KI-062 | [#117](https://github.com/2FED/RE-MCLA/issues/117) | Vulkan backend draws the player car black, without its livery | [80.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-062/KI-062.zip) |
+| KI-063 | [#118](https://github.com/2FED/RE-MCLA/issues/118) | Unlocked frame rate never activates with the Vulkan backend | [16.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-063/KI-063.zip) |
+| KI-064 | [#119](https://github.com/2FED/RE-MCLA/issues/119) | A stray file in the sessions folder disables START GAME | - |
+| KI-067 | [#120](https://github.com/2FED/RE-MCLA/issues/120) | Game slows to about 20 fps for minutes while the PC is busy | [62.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-067/KI-067.zip) |
+| KI-072 | [#121](https://github.com/2FED/RE-MCLA/issues/121) | Frame rate dips in dense daylight city scenes | [99.7](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-072/KI-072.zip) |
+| KI-073 | [#122](https://github.com/2FED/RE-MCLA/issues/122) | Photo album: no way to delete or export photos | - |
+| KI-074 | [#123](https://github.com/2FED/RE-MCLA/issues/123) | Buildings, fences and signs flicker at night in Unlocked mode | [191.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-074/KI-074.zip) |
+| KI-075 | [#124](https://github.com/2FED/RE-MCLA/issues/124) | Copy Profile dialog opens with an empty destination folder | - |
+| KI-076 | [#125](https://github.com/2FED/RE-MCLA/issues/125) | Picture looks torn or uneven on 60 Hz displays in Unlocked mode | [73.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-076/KI-076.zip) |
+| KI-077 | [#126](https://github.com/2FED/RE-MCLA/issues/126) | Bloom sometimes far too strong on lights, signs and characters | [69.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-077/KI-077.zip) |
+| KI-078 | [#127](https://github.com/2FED/RE-MCLA/issues/127) | One white flash of the whole screen during play | [20.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-078/KI-078.zip) |
+| KI-079 | [#128](https://github.com/2FED/RE-MCLA/issues/128) | Trees blink for about a second at 06:00 in-game | [41.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-079/KI-079.zip) |
+| KI-080 | [#129](https://github.com/2FED/RE-MCLA/issues/129) | Ocean shimmers slightly while driving along the shore | [5.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-080/KI-080.zip) |
+| KI-081 | [#130](https://github.com/2FED/RE-MCLA/issues/130) | World textures flash white on the integrated AMD Radeon 860M | [9.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-081/KI-081.zip) |
+| KI-082 | [#131](https://github.com/2FED/RE-MCLA/issues/131) | Nearby moving traffic cars tremble | [40.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-082/KI-082.zip) |
+| KI-085 | [#132](https://github.com/2FED/RE-MCLA/issues/132) | Graphics device hang (TDR) at race start with a diagnostic build arm | [0.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-085/KI-085.zip) |
+| KI-086 | [#133](https://github.com/2FED/RE-MCLA/issues/133) | Possible short black flash of the whole screen | [84.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-086/KI-086.zip) |
+| KI-088 | [#134](https://github.com/2FED/RE-MCLA/issues/134) | Rewritten vertex buffers can be drawn with old data | [8.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-088/KI-088.zip) |
+| KI-089 | [#135](https://github.com/2FED/RE-MCLA/issues/135) | Chain-link fences flicker with the one-tile 1x scene option | [8.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-089/KI-089.zip) |
+| KI-090 | [#136](https://github.com/2FED/RE-MCLA/issues/136) | Minimap blinks or turns into a white square for a moment | [20.3](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-090/KI-090.zip) |
+| KI-091 | [#137](https://github.com/2FED/RE-MCLA/issues/137) | Cockpit view: gauge needles and digits blink out | [3.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-091/KI-091.zip) |
+| KI-092 | [#138](https://github.com/2FED/RE-MCLA/issues/138) | Steering wheel keeps vibrating after the car is repaired | - |
+| KI-093 | [#139](https://github.com/2FED/RE-MCLA/issues/139) | Cockpit view: roof console glows bright mint green | [7.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-093/KI-093.zip) |
+| KI-094 | [#140](https://github.com/2FED/RE-MCLA/issues/140) | Cockpit view: rear-view mirror is extremely blurry | [3.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-094/KI-094.zip) |
+| KI-096 | [#141](https://github.com/2FED/RE-MCLA/issues/141) | Cockpit view: triangular gap in the roof arch at some angles | [3.7](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-096/KI-096.zip) |
+| KI-097 | [#142](https://github.com/2FED/RE-MCLA/issues/142) | Launcher starts the game on the wrong GPU on hybrid laptops | [6.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-097/KI-097.zip) |
 
 ## Tasks
 
