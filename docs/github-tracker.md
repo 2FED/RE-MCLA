@@ -75,7 +75,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | KI-091 | [#137](https://github.com/2FED/RE-MCLA/issues/137) | Cockpit view: gauge needles and digits blink out | [3.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-091/KI-091.zip) |
 | KI-092 | [#138](https://github.com/2FED/RE-MCLA/issues/138) | Steering wheel keeps vibrating after the car is repaired | - |
 | KI-093 | [#139](https://github.com/2FED/RE-MCLA/issues/139) | Cockpit view: roof console glows bright mint green | [7.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-093/KI-093.zip) |
-| KI-094 | [#140](https://github.com/2FED/RE-MCLA/issues/140) | Cockpit view: rear-view mirror is extremely blurry | [3.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-094/KI-094.zip) |
+| KI-094 | [#140](https://github.com/2FED/RE-MCLA/issues/140) | Cockpit view: rear-view mirror is extremely blurry (CLOSED 2026-12-27: stock behaviour) | [3.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-094/KI-094.zip) |
 | KI-096 | [#141](https://github.com/2FED/RE-MCLA/issues/141) | Cockpit view: triangular gap in the roof arch at some angles | [3.7](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-096/KI-096.zip) |
 | KI-097 | [#142](https://github.com/2FED/RE-MCLA/issues/142) | Launcher starts the game on the wrong GPU on hybrid laptops | [6.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-097/KI-097.zip) |
 
@@ -160,7 +160,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | [#75](https://github.com/2FED/RE-MCLA/issues/75) | backlog | Add an in-game settings menu | engineering | deferred |
 | [#76](https://github.com/2FED/RE-MCLA/issues/76) | backlog | Dispatch fused multiply-add to CPU hardware in game code | engineering | deferred |
 | [#77](https://github.com/2FED/RE-MCLA/issues/77) | backlog | Probe traffic body motion to explain the car tremble | research | deferred |
-| [#78](https://github.com/2FED/RE-MCLA/issues/78) | backlog | Sharpen the cockpit rear-view mirror | engineering | deferred |
+| [#78](https://github.com/2FED/RE-MCLA/issues/78) | backlog | Sharpen the cockpit rear-view mirror | engineering | closed 2026-12-27 (not planned) |
 | [#79](https://github.com/2FED/RE-MCLA/issues/79) | backlog | Keep wheel and input lines from being pushed out of F10 logs | engineering | planned |
 | [#80](https://github.com/2FED/RE-MCLA/issues/80) | backlog | Review remaining fixes from other recompilation projects | research | deferred |
 | [#81](https://github.com/2FED/RE-MCLA/issues/81) | backlog | M8-008: Define a policy for distributing precompiled shader caches | decision | deferred |
