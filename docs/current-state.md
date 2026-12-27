@@ -15,9 +15,9 @@ main). Host submodule pin `ef58570` (SDK l122), resolvable from the fork branch 
 
 - **l123 is the current owner build** (host = l122 host, SDK `mcla/m11-l123` = `75dc2d5`): built, unit-tested
   (SDK ctest 2482/2482, host 62 test executables, 0 failed), staged in `private/l123-internal`; **nothing of it
-  has run on hardware.** Its V1 ticket ended about 2026-12-27 09:12 UTC: **sign it again before any run**
-  (`private\tools\pwsh\pwsh.exe -NoProfile -File private\l123-internal-prepare.ps1`, ends "DONE"; the manifest
-  id will change from `F0A307BF`).
+  has run on hardware.** Re-signed 2026-12-27 14:13 UTC (V1 ticket, 14-day offline start: to about
+  2027-01-10 14:13 UTC); manifest `ED82AD1E` (was `F0A307BF`), mcla.exe `EF384803` unchanged; the expired folder is
+  `private/l123-internal-expired-20261227`. Launcher: Build folder `private\l123-internal\build`, CHECK SETUP.
 - l123 changes only the extended EDRAM mode (`edram_extended`, off by default): no lever is forced off in that
   mode any more and host render targets become tall only on demand. Reason: l122 runs A-D (2026-12-13, 1080p
   target) showed the KI-097 fix working (`MCLA_ADAPTER ... match=1`) and extended EDRAM costing about 20 fps
@@ -53,7 +53,7 @@ Owner builds are owner-internal (V1 tickets): candidate `private/lNN-int-input`,
 |---|---|---|---|---|
 | l121 | `e77ef91` | `b7cc959` | shm-hot whole-page compare, KI-090 study | Ran on PC (defaults and arms); Deck runs owed |
 | l122 | `268d63a` | `ef58570` | KI-097 fix on, `taa_probe`, `edram_extended`, `guest_single_tile` | Runs A-D done at 1080p (section 1) |
-| l123 | `268d63a` | `75dc2d5` | Extended EDRAM keeps the levers; tall targets on demand | **Current; ticket expired; not run** |
+| l123 | `268d63a` | `75dc2d5` | Extended EDRAM keeps the levers; tall targets on demand | **Current; re-signed 2026-12-27 (`ED82AD1E`); not run** |
 | l117v | `ecfc182` | `d889a16` | Volunteer build | Lease ended 2026-12-20 |
 
 Local SDK state after storage round 14: only `private/l39-sdk-src` (all branches), `private/l123-sdk-install`
@@ -116,7 +116,7 @@ because the 1280x720 scene is drawn in two tiles. Steam Deck (l119): defaults ab
 ## 6. Blockers and next actions
 
 No engineering blocker. **Owner, in order:**
-1. Say "sign l123" (or run the prepare script), then runs A-D at the 1440p target per `private/l123-CHECKLIST.txt`.
+1. Runs A-D of the re-signed l123 at the 1440p target per `private/l123-CHECKLIST.txt` (ticket valid to about 2027-01-10).
 2. Decide the volunteer build: l117v has expired; options are a new lease for l117v, publishing the l120v
    hotfix, or a new volunteer build from the l123 line after its runs.
 3. Steam Deck: `private/l121-DECK-CHECKLIST.txt` (shm-hot-verify first).
