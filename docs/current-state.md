@@ -88,8 +88,7 @@ because the 1280x720 scene is drawn in two tiles. Steam Deck (l119): defaults ab
   shm-hot and shm-hot-scene-1x; the Windows-only GPU levers under Wine.
 - **Radeon 860M (iGPU):** Anti-Lag 2 positive (l103), l111 verify clean; nothing newer. KI-081 seen here.
 - **RX 6800 XT, other hybrid laptops:** never run. The owner's laptop is itself hybrid (KI-097).
-- **Not tested anywhere:** `guest_single_tile` on hardware; `rt_memo2` verify; KI-026 stall fix
-  (`pc/stall-fix`); KI-076 present-stats arm at 60 Hz; KI-075 launcher prefill; a like-for-like 4K comparison
+- **Not tested anywhere:** `guest_single_tile` on hardware; `rt_memo2` verify; KI-076 present-stats arm at 60 Hz; KI-075 launcher prefill; a like-for-like 4K comparison
   with LARecomp (`private/larecomp-compare`, its DLSS off).
 - **Rejected by measurement (keep off):** l117 CP levers (**`tex_narrow` unsafe, never enable**),
   `guest_msaa_off`, `collector_2x`, lazy stencil, IM_LOAD memo, fenced delivery, adaptive lead, bulk register
@@ -99,8 +98,9 @@ because the 1280x720 scene is drawn in two tiles. Steam Deck (l119): defaults ab
 
 58 non-closed rows were filed on GitHub on 2026-12-26; KI-094 (blurred cockpit mirror) was closed on
 2026-12-27 as stock behaviour. Closed on the owner's word on 2026-12-28: KI-086 (black flash: bad HDMI
-cable), KI-067 (slowdowns: own background builds), KI-020 (white cars glow), KI-003 (intro videos). KI-026 stays
-open: its fix `mcla_warp_stall_fix` is default off and has not run (arm `pc/stall-fix`). The ones that drive current work:
+cable), KI-067 (slowdowns: own background builds), KI-020 (white cars glow), KI-003 (intro videos). KI-026 (Race Back camera) closed
+too: covered by the default-on warp finish fix (l69+; 28 firings in 27 sessions, none stuck since 2026-10-28); the
+state-19 `mcla_warp_stall_fix` stays off as a reserve. The ones that drive current work:
 
 - KI-097 launcher starts the game on the wrong GPU: fixed in l122, seen working; why the adapter order
   differed between the two processes is open; other hybrid laptops untested.
@@ -113,7 +113,7 @@ open: its fix `mcla_warp_stall_fix` is default off and has not run (arm `pc/stal
 - KI-085 device hang in a heavy verify arm: unexplained; heavy GPU verify arms stay out of races.
 - KI-089 fence flicker with the 1x scene arm; KI-092 wheel vibration after repair (needs a tester log).
 - Deferred or low priority: KI-082 traffic tremble, KI-081 white flashes on the 860M, KI-079, KI-080,
-  KI-077, KI-076, KI-026 (fix arm untested), KI-041, KI-043, KI-060 residual, Vulkan rows KI-062/063 (shelved).
+  KI-077, KI-076, KI-041, KI-043, KI-060 residual, Vulkan rows KI-062/063 (shelved).
 
 ## 6. Blockers and next actions
 

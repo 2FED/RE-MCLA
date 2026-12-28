@@ -33,7 +33,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | KI-019 | [#95](https://github.com/2FED/RE-MCLA/issues/95) | Underbody neon shows a hard diamond shape on the ground | [3.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-019/KI-019.zip) |
 | KI-020 | [#96](https://github.com/2FED/RE-MCLA/issues/96) | White cars glow and lose their shading in daylight (CLOSED 2026-12-28) | [3.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-020/KI-020.zip) |
 | KI-023 | [#97](https://github.com/2FED/RE-MCLA/issues/97) | Graphics driver crashed after 1 h 42 min while streaming | - |
-| KI-026 | [#98](https://github.com/2FED/RE-MCLA/issues/98) | Camera stays in the sky after "Race Back" and never returns | [0.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-026/KI-026.zip) |
+| KI-026 | [#98](https://github.com/2FED/RE-MCLA/issues/98) | Camera stays in the sky after "Race Back" and never returns (CLOSED 2026-12-28) | [0.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-026/KI-026.zip) |
 | KI-027 | [#99](https://github.com/2FED/RE-MCLA/issues/99) | Steam Deck runs well below 30 fps | [66.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-027/KI-027.zip) |
 | KI-028 | [#100](https://github.com/2FED/RE-MCLA/issues/100) | Save branches could be mixed up when moving profiles | - |
 | KI-029 | [#101](https://github.com/2FED/RE-MCLA/issues/101) | Unfinished F10 folder can block the next game start (old build) | - |
@@ -120,7 +120,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | [#35](https://github.com/2FED/RE-MCLA/issues/35) | M11 | Test whether stale vertices make cockpit needles blink (KI-091) | owner-check | blocked-on-owner |
 | [#36](https://github.com/2FED/RE-MCLA/issues/36) | M11 | Answer the cockpit checks: neon colour, roof gap, reference video | owner-check | blocked-on-owner |
 | [#37](https://github.com/2FED/RE-MCLA/issues/37) | M11 | Add a one-frame cockpit draw census to F10 | engineering | planned |
-| [#38](https://github.com/2FED/RE-MCLA/issues/38) | M11 | Test the Race Back camera fix (pc/stall-fix arm) | owner-check | blocked-on-owner |
+| [#38](https://github.com/2FED/RE-MCLA/issues/38) | M11 | Test the Race Back camera fix (pc/stall-fix arm) | owner-check | closed 2026-12-28 (not planned) |
 | [#39](https://github.com/2FED/RE-MCLA/issues/39) | M11 | Measure frame pacing at 60 Hz (present-stats arm) | owner-check | blocked-on-owner |
 | [#40](https://github.com/2FED/RE-MCLA/issues/40) | M11 | Confirm three small launcher and Deck fixes | owner-check | blocked-on-owner |
 | [#41](https://github.com/2FED/RE-MCLA/issues/41) | M11 | Get a full wheel log for vibration that stays after repair | owner-check | blocked-on-owner |
