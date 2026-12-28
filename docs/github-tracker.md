@@ -20,7 +20,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 
 | KI | Issue | Name | Evidence asset, MB |
 |---|---|---|---|
-| KI-003 | [#85](https://github.com/2FED/RE-MCLA/issues/85) | Intro and Bink video playback was never verified | - |
+| KI-003 | [#85](https://github.com/2FED/RE-MCLA/issues/85) | Intro and Bink video playback was never verified (CLOSED 2026-12-28) | - |
 | KI-004 | [#86](https://github.com/2FED/RE-MCLA/issues/86) | Project depends on its own patched fork of the ReXGlue SDK | - |
 | KI-007 | [#87](https://github.com/2FED/RE-MCLA/issues/87) | Unimplemented SDK system calls return arbitrary values | - |
 | KI-008 | [#88](https://github.com/2FED/RE-MCLA/issues/88) | Guest threads could start before their data was ready | - |
@@ -31,7 +31,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | KI-016 | [#93](https://github.com/2FED/RE-MCLA/issues/93) | Minimap flickers now and then (early report) | [28.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-016/KI-016.zip) |
 | KI-017 | [#94](https://github.com/2FED/RE-MCLA/issues/94) | Music stops after a short time while other sounds continue | - |
 | KI-019 | [#95](https://github.com/2FED/RE-MCLA/issues/95) | Underbody neon shows a hard diamond shape on the ground | [3.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-019/KI-019.zip) |
-| KI-020 | [#96](https://github.com/2FED/RE-MCLA/issues/96) | White cars glow and lose their shading in daylight | [3.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-020/KI-020.zip) |
+| KI-020 | [#96](https://github.com/2FED/RE-MCLA/issues/96) | White cars glow and lose their shading in daylight (CLOSED 2026-12-28) | [3.5](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-020/KI-020.zip) |
 | KI-023 | [#97](https://github.com/2FED/RE-MCLA/issues/97) | Graphics driver crashed after 1 h 42 min while streaming | - |
 | KI-026 | [#98](https://github.com/2FED/RE-MCLA/issues/98) | Camera stays in the sky after "Race Back" and never returns | [0.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-026/KI-026.zip) |
 | KI-027 | [#99](https://github.com/2FED/RE-MCLA/issues/99) | Steam Deck runs well below 30 fps | [66.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-027/KI-027.zip) |
@@ -55,7 +55,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | KI-062 | [#117](https://github.com/2FED/RE-MCLA/issues/117) | Vulkan backend draws the player car black, without its livery | [80.2](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-062/KI-062.zip) |
 | KI-063 | [#118](https://github.com/2FED/RE-MCLA/issues/118) | Unlocked frame rate never activates with the Vulkan backend | [16.0](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-063/KI-063.zip) |
 | KI-064 | [#119](https://github.com/2FED/RE-MCLA/issues/119) | A stray file in the sessions folder disables START GAME | - |
-| KI-067 | [#120](https://github.com/2FED/RE-MCLA/issues/120) | Game slows to about 20 fps for minutes while the PC is busy | [62.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-067/KI-067.zip) |
+| KI-067 | [#120](https://github.com/2FED/RE-MCLA/issues/120) | Game slows to about 20 fps for minutes while the PC is busy (CLOSED 2026-12-28) | [62.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-067/KI-067.zip) |
 | KI-072 | [#121](https://github.com/2FED/RE-MCLA/issues/121) | Frame rate dips in dense daylight city scenes | [99.7](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-072/KI-072.zip) |
 | KI-073 | [#122](https://github.com/2FED/RE-MCLA/issues/122) | Photo album: no way to delete or export photos | - |
 | KI-074 | [#123](https://github.com/2FED/RE-MCLA/issues/123) | Buildings, fences and signs flicker at night in Unlocked mode | [191.8](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-074/KI-074.zip) |
@@ -68,7 +68,7 @@ Not filed: KI-065 (folded into the closed KI-068) and KI-018 (documented policy,
 | KI-081 | [#130](https://github.com/2FED/RE-MCLA/issues/130) | World textures flash white on the integrated AMD Radeon 860M | [9.4](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-081/KI-081.zip) |
 | KI-082 | [#131](https://github.com/2FED/RE-MCLA/issues/131) | Nearby moving traffic cars tremble | [40.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-082/KI-082.zip) |
 | KI-085 | [#132](https://github.com/2FED/RE-MCLA/issues/132) | Graphics device hang (TDR) at race start with a diagnostic build arm | [0.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-085/KI-085.zip) |
-| KI-086 | [#133](https://github.com/2FED/RE-MCLA/issues/133) | Possible short black flash of the whole screen | [84.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-086/KI-086.zip) |
+| KI-086 | [#133](https://github.com/2FED/RE-MCLA/issues/133) | Possible short black flash of the whole screen (CLOSED 2026-12-28) | [84.1](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-086/KI-086.zip) |
 | KI-088 | [#134](https://github.com/2FED/RE-MCLA/issues/134) | Rewritten vertex buffers can be drawn with old data | [8.9](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-088/KI-088.zip) |
 | KI-089 | [#135](https://github.com/2FED/RE-MCLA/issues/135) | Chain-link fences flicker with the one-tile 1x scene option | [8.6](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-089/KI-089.zip) |
 | KI-090 | [#136](https://github.com/2FED/RE-MCLA/issues/136) | Minimap blinks or turns into a white square for a moment | [20.3](https://github.com/2FED/RE-MCLA/releases/download/evidence-KI-090/KI-090.zip) |
